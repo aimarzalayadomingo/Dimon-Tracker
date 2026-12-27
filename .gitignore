@@ -4,6 +4,8 @@
 .env.*
 # ...excepte la plantilla, que només té els noms.
 !.env.example
+# Certificats i claus privades.
+*.pem
 
 # --- Dades personals i base de dades ---
 # Llista real de Riot ID dels amics.
