@@ -4,7 +4,7 @@ Web privada per seguir una competició de SoloQ de League of Legends entre un gr
 
 Repositori: https://github.com/aimarzalayadomingo/Dimon-Tracker
 
-**Estat (27/12/2026):** encara no hi ha codi. Les seccions marcades com a PROPOSTA o PENDENT no estan decidides: confirma-les abans de construir-hi a sobre, i actualitza aquest fitxer quan es decideixin.
+**Estat (27/12/2026):** projecte Next.js buit creat i funcionant (pas 1 de l'ordre de construcció). Les seccions marcades com a PROPOSTA o PENDENT no estan decidides: confirma-les abans de construir-hi a sobre, i actualitza aquest fitxer quan es decideixin.
 
 ## Com treballar en aquest projecte
 
@@ -12,7 +12,8 @@ Repositori: https://github.com/aimarzalayadomingo/Dimon-Tracker
 - L'autor estudia enginyeria informàtica (especialitat de software) i ja sap programar, però **no ha fet mai cap web**. Explica els conceptes web des de zero i defineix cada terme nou el primer cop que surti (framework, component, ruta, ORM, contenidor...). Van bé els exemples amb codi curt.
 - L'objectiu també és aprendre i tenir el projecte com a experiència al GitHub. Abans d'escriure codi, digues què faràs i per què; després, explica com funciona.
 - Avança en passos petits que es puguin provar. No generis tota la web de cop.
-- Ja ha fet servir GitLab a la universitat i vol aprendre GitHub. Treballa amb branques i pull requests (l'equivalent dels merge requests).
+- Ja ha fet servir GitLab a la universitat i vol aprendre GitHub (una pull request és l'equivalent d'un merge request).
+- **Una sola branca de treball, `dev`.** Tota la feina es fa a `dev`, i quan una cosa compila i li agrada es fusiona a `main` amb una pull request. No cal una branca per a cada funcionalitat. `main` és la versió que funciona.
 - Pregunta abans d'afegir una tecnologia que no surti aquí.
 
 ## Què ha de fer la web
@@ -32,18 +33,22 @@ Repositori: https://github.com/aimarzalayadomingo/Dimon-Tracker
 - Cal **desar el mínim de dades possible**.
 - És per a un grup petit d'amics, no per al públic general.
 
-## Tecnologies (PROPOSTA)
+## Tecnologies (DECIDIT)
 
-| Peça | Proposta | Per a què serveix |
+| Peça | Tria | Per a què serveix |
 | --- | --- | --- |
+| Entorn | Node.js 26 (LTS) | Executa JavaScript fora del navegador: el servidor i el recol·lector |
 | Llenguatge | TypeScript | És JavaScript, el llenguatge dels navegadors, però avisa dels errors de tipus abans d'executar |
-| Pantalles | React | Permet descriure una peça (la fila d'un jugador) un cop i reutilitzar-la |
-| Web | Next.js | Projecte web mig muntat a sobre de React: pàgines, adreces i servidor |
-| Estils | Tailwind CSS | Colors, mides i disposició |
+| Pantalles | React 19 | Permet descriure una peça (la fila d'un jugador) un cop i reutilitzar-la |
+| Web | Next.js 16 (App Router) | Projecte web mig muntat a sobre de React: pàgines, adreces i servidor |
+| Estils | Tailwind CSS 4 | Colors, mides i disposició |
+| Revisió de codi | ESLint | Avisa de males pràctiques (`npm run lint`) |
 | Base de dades | SQLite | Un sol fitxer, sense servidor a part; és el que ocupa menys |
-| Desplegament | Docker Compose | Engega-ho tot igual en qualsevol ordinador |
+| Desplegament | Docker Compose | Engega-ho tot igual en qualsevol ordinador (pas 8) |
 
-L'alternativa a SQLite és **PostgreSQL**: ocupa més i necessita un servidor, però es demana més a les feines. Comprova les versions estables actuals abans d'instal·lar res.
+S'ha descartat PostgreSQL perquè ocupa més i necessita un servidor a part. Comprova les versions estables actuals abans d'instal·lar res de nou.
+
+`AGENTS.md` el genera i el manté Next.js (`next dev` el torna a crear). Es puja al repo tal com és.
 
 ## Arquitectura (PROPOSTA)
 
@@ -55,16 +60,19 @@ API de Riot  <--  recol·lector  -->  base de dades  <--  web  <--  navegador
 - La **web** només llegeix la base de dades. No truca mai a Riot quan algú obre una pàgina.
 - Així la web és ràpida, no es gasten peticions i la clau de Riot no arriba mai al navegador.
 
-Estructura de carpetes orientativa:
+Estructura de carpetes (les carpetes es creen quan hi entra el primer fitxer):
 
 ```text
-src/app/          pàgines (cada carpeta és una adreça)
-src/components/   peces de pantalla reutilitzables
-src/lib/          càlculs: ordre de rangs, winrate, KDA
-src/riot/         client de l'API de Riot i control de límits
-src/worker/       recol·lector
-tests/            proves dels càlculs
-.env.example      noms de les variables, sense valors
+src/app/                     pàgines (cada carpeta és una adreça)
+src/components/              peces de pantalla reutilitzables
+src/lib/                     càlculs purs: ordre de rangs, winrate, KDA
+src/db/                      taules i accés a SQLite
+src/riot/                    client de l'API de Riot i control de límits
+src/worker/                  recol·lector
+tests/                       proves dels càlculs
+config/players.example.json  format de la llista d'amics (la real, players.json, és ignorada)
+data/                        fitxer de SQLite (ignorat per git)
+.env.example                 noms de les variables, sense valors
 ```
 
 ## API de Riot

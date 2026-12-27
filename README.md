@@ -25,11 +25,15 @@ TypeScript · Next.js (React) · Tailwind CSS · SQLite · Docker Compose
 
 ## Posar-lo en marxa
 
-Pendent. De moment:
+Cal tenir [Node.js](https://nodejs.org) 26 o més nou.
 
 ```bash
+npm install            # descarrega les dependències a node_modules/
 cp .env.example .env   # i omple els valors
+npm run dev            # engega la web a http://localhost:3000
 ```
+
+Altres ordres: `npm run build` (compila la versió final) i `npm run lint` (revisa el codi).
 
 ---
 
