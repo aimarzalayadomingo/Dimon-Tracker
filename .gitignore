@@ -1,0 +1,41 @@
+# --- Secrets ---
+# Valors reals de les variables (clau de Riot, contrasenya). Mai a GitHub.
+.env
+.env.*
+# ...excepte la plantilla, que només té els noms.
+!.env.example
+
+# --- Dades personals i base de dades ---
+# Llista real de Riot ID dels amics.
+config/players.json
+# Fitxer de SQLite i els seus fitxers temporals.
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# --- Dependències ---
+# Codi de les llibreries; es regenera amb `npm install`.
+node_modules/
+
+# --- Fitxers generats per Next.js ---
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# --- Proves ---
+coverage/
+
+# --- Logs ---
+*.log
+npm-debug.log*
+
+# --- Sistema operatiu i editor ---
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
