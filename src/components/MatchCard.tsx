@@ -18,13 +18,19 @@ export function MatchCard({ match, version }: { match: MatchSummary; version: st
   const multikill = MULTIKILLS[match.largestMultiKill];
 
   return (
-    <article className={`flex items-stretch ${tone.bg}`}>
+    <article className={`flex items-stretch overflow-hidden rounded-xl ${tone.bg}`}>
       <span className={`w-1 shrink-0 ${tone.stripe}`} />
       <div className="flex flex-1 flex-wrap items-center gap-x-6 gap-y-2 px-3 py-2">
         {/* Campió i resultat */}
         <div className="flex w-44 items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element -- imatges petites de Data Dragon */}
-          <img src={championIconUrl(version, match.champion)} alt={match.champion} width={40} height={40} />
+          <img
+            src={championIconUrl(version, match.champion)}
+            alt={match.champion}
+            width={40}
+            height={40}
+            className="rounded-lg"
+          />
           <div className="leading-tight">
             <p className={`font-display text-lg font-bold uppercase ${tone.text}`}>{tone.label}</p>
             <p className="text-xs text-zinc-500">
@@ -56,7 +62,7 @@ export function MatchCard({ match, version }: { match: MatchSummary; version: st
 
         <div className="ml-auto flex items-center gap-3">
           {multikill && (
-            <span className="bg-volt px-1.5 font-display text-sm font-extrabold italic text-ink uppercase">{multikill}</span>
+            <span className="rounded-full bg-volt px-2.5 font-display text-sm font-extrabold italic text-ink uppercase">{multikill}</span>
           )}
           <p className="text-xs text-zinc-600 tabular-nums">{formatDateTime(match.playedAt)}</p>
         </div>
@@ -67,7 +73,7 @@ export function MatchCard({ match, version }: { match: MatchSummary; version: st
 
 function ItemIcon({ version, itemId, trinket }: { version: string; itemId: number; trinket: boolean }) {
   const url = itemIconUrl(version, itemId);
-  const shape = trinket ? "ml-1.5 rounded-full" : "";
+  const shape = trinket ? "ml-1.5 rounded-full" : "rounded-md";
   // Espai buit: un quadrat del mateix tamany
   if (url === null) return <span className={`block size-7 bg-line/60 ${shape}`} />;
   // eslint-disable-next-line @next/next/no-img-element -- imatges petites de Data Dragon

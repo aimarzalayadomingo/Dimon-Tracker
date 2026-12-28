@@ -18,7 +18,7 @@ export function RefreshButton() {
       <button
         type="submit"
         disabled={pending}
-        className="bg-volt px-4 py-1.5 font-display text-lg font-bold tracking-wide text-ink uppercase transition hover:bg-white disabled:cursor-wait disabled:opacity-60"
+        className="rounded-full bg-volt px-5 py-1.5 font-display text-lg font-bold tracking-wide text-ink uppercase transition hover:bg-white disabled:cursor-wait disabled:opacity-60"
       >
         {pending ? "Actualizando…" : "Actualizar"}
       </button>

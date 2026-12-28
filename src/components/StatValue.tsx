@@ -13,10 +13,10 @@ export function WinrateBar({ value }: { value: number | null }) {
   return (
     <span className="block">
       <span className="font-display text-lg font-semibold tabular-nums">{formatStatValue("winrate", value)}</span>
-      <span className="relative mt-1 block h-1 w-full bg-line">
-        <span className={`absolute inset-y-0 left-0 ${color}`} style={{ width: `${value * 100}%` }} />
+      <span className="relative mt-1 block h-1.5 w-full overflow-hidden rounded-full bg-line">
+        <span className={`absolute inset-y-0 left-0 rounded-full ${color}`} style={{ width: `${value * 100}%` }} />
         {/* la marca del 50 % */}
-        <span className="absolute inset-y-[-2px] left-1/2 w-px bg-zinc-500" />
+        <span className="absolute inset-y-0 left-1/2 w-px bg-ink" />
       </span>
     </span>
   );

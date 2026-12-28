@@ -4,8 +4,9 @@ import { Suspense } from "react";
 import { MatchCard } from "@/components/MatchCard.tsx";
 import { OpggLink } from "@/components/OpggLink.tsx";
 import { Loading, PageTitle } from "@/components/PageTitle.tsx";
+import { Podium } from "@/components/Podium.tsx";
 import { Position } from "@/components/Position.tsx";
-import { RankBadge, TierStripe } from "@/components/RankBadge.tsx";
+import { RankBadge } from "@/components/RankBadge.tsx";
 import { StatValue, WinrateBar } from "@/components/StatValue.tsx";
 import { rankLeaderboard } from "@/domain/leaderboards.ts";
 import { loadPlayers, type PlayerRow } from "./data.ts";
@@ -24,7 +25,7 @@ export default function RankingPage() {
 }
 
 // Les columnes de la llista. Es fan servir a la capçalera i a cada fila, perquè quadrin.
-const COLUMNS = "grid grid-cols-[3rem_1fr_auto] items-center gap-x-4 md:grid-cols-[3.5rem_1fr_9rem_8rem_4.5rem_4.5rem_1.5rem]";
+const COLUMNS = "grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-4 md:grid-cols-[2.5rem_1fr_11rem_8rem_4.5rem_4.5rem_1.5rem]";
 
 async function RankingList() {
   const [players, version] = await Promise.all([loadPlayers(), getDdragonVersion()]);
@@ -36,7 +37,8 @@ async function RankingList() {
 
   return (
     <div>
-      <div className={`${COLUMNS} hidden px-4 pb-2 text-xs font-semibold tracking-widest text-zinc-600 uppercase md:grid`}>
+      <Podium top={ordered.slice(0, 3)} />
+      <div className={`${COLUMNS} hidden px-5 pb-2 text-xs font-semibold tracking-widest text-zinc-600 uppercase md:grid`}>
         <span>#</span>
         <span>Jugador</span>
         <span>Rango</span>
@@ -45,7 +47,7 @@ async function RankingList() {
         <span className="text-right">Partidas</span>
         <span />
       </div>
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         {ordered.map((stats, i) => (
           <PlayerItem
             key={stats.player.puuid}
@@ -68,10 +70,12 @@ async function RankingList() {
 function PlayerItem({ position, row, version }: { position: number; row: PlayerRow; version: string }) {
   const { stats, recentMatches } = row;
   return (
-    <details name="ranking" className="group border border-line bg-panel open:border-zinc-600">
-      <summary className="flex cursor-pointer list-none items-stretch transition hover:bg-white/[0.03] [&::-webkit-details-marker]:hidden">
-        <TierStripe rank={stats.rank} />
-        <div className={`${COLUMNS} flex-1 px-4 py-3`}>
+    <details
+      name="ranking"
+      className="group overflow-hidden rounded-2xl border border-line bg-panel transition open:border-volt/30 open:bg-panel/80"
+    >
+      <summary className="cursor-pointer list-none transition hover:bg-white/[0.02] [&::-webkit-details-marker]:hidden">
+        <div className={`${COLUMNS} px-5 py-3.5`}>
           <Position value={position} />
           <div className="min-w-0">
             <p className="truncate text-lg font-semibold group-open:text-volt">{stats.player.gameName}</p>
@@ -88,11 +92,11 @@ function PlayerItem({ position, row, version }: { position: number; row: PlayerR
             {stats.games}
           </span>
           {/* la fletxa gira quan el desplegable està obert */}
-          <span className="hidden text-zinc-600 transition group-open:rotate-180 md:block">▾</span>
+          <span className="hidden size-6 items-center justify-center rounded-full bg-white/[0.04] text-xs text-zinc-500 transition group-open:rotate-180 group-open:text-volt md:flex">▾</span>
         </div>
       </summary>
 
-      <div className="border-t border-line px-4 pt-3 pb-4">
+      <div className="border-t border-line px-5 pt-4 pb-5">
         <div className="mb-3 flex items-center justify-between">
           <p className="font-display text-sm font-bold tracking-widest text-zinc-500 uppercase">Últimas partidas</p>
           <OpggLink riotId={stats.player} />
@@ -100,7 +104,7 @@ function PlayerItem({ position, row, version }: { position: number; row: PlayerR
         {recentMatches.length === 0 ? (
           <p className="text-sm text-zinc-500">Todavía no hay partidas desde el inicio de la competición.</p>
         ) : (
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             {recentMatches.map((m) => (
               <MatchCard key={m.matchId} match={m} version={version} />
             ))}

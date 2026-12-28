@@ -42,11 +42,11 @@ async function StatBars({ stat }: { stat: StatKey }) {
   const max = Math.max(...entries.map((e) => e.value ?? 0), 0);
 
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       {entries.map((entry, i) => {
         const width = max > 0 && entry.value !== null ? (entry.value / max) * 100 : 0;
         return (
-          <div key={entry.player.puuid} className="grid grid-cols-[3rem_1fr] items-center gap-4 border border-line bg-panel px-4 py-3">
+          <div key={entry.player.puuid} className={`grid grid-cols-[2.5rem_1fr] items-center gap-4 rounded-2xl border bg-panel px-5 py-3.5 ${i === 0 ? "border-volt/30" : "border-line"}`}>
             <Position value={i + 1} />
             <div>
               <div className="flex items-baseline justify-between gap-4">
@@ -55,8 +55,8 @@ async function StatBars({ stat }: { stat: StatKey }) {
                   {formatStatValue(stat, entry.value)}
                 </span>
               </div>
-              <div className="mt-1.5 h-1.5 bg-line">
-                <div className={`h-full ${i === 0 ? "bg-volt" : "bg-zinc-500"}`} style={{ width: `${width}%` }} />
+              <div className="mt-2 h-2 overflow-hidden rounded-full bg-line">
+                <div className={`h-full rounded-full ${i === 0 ? "bg-volt" : "bg-zinc-500"}`} style={{ width: `${width}%` }} />
               </div>
             </div>
           </div>
