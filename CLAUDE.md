@@ -4,7 +4,7 @@ Web privada per seguir una competició de SoloQ de League of Legends entre un gr
 
 Repositori: https://github.com/aimarzalayadomingo/Dimon-Tracker
 
-**Estat (27/12/2026):** projecte Next.js buit creat i funcionant (pas 1 de l'ordre de construcció). Les seccions marcades com a PROPOSTA o PENDENT no estan decidides: confirma-les abans de construir-hi a sobre, i actualitza aquest fitxer quan es decideixin.
+**Estat (27/12/2026):** backend fet i provat amb dades reals (passos 1-4 i els càlculs del 6 i el 7): domini amb proves, client de Riot, SQLite i recol·lector. Falten les pàgines (5-7), la contrasenya i Docker (8). Les seccions marcades com a PROPOSTA o PENDENT no estan decidides: confirma-les abans de construir-hi a sobre, i actualitza aquest fitxer quan es decideixin.
 
 ## Com treballar en aquest projecte
 
@@ -43,14 +43,20 @@ Repositori: https://github.com/aimarzalayadomingo/Dimon-Tracker
 | Web | Next.js 16 (App Router) | Projecte web mig muntat a sobre de React: pàgines, adreces i servidor |
 | Estils | Tailwind CSS 4 | Colors, mides i disposició |
 | Revisió de codi | ESLint | Avisa de males pràctiques (`npm run lint`) |
-| Base de dades | SQLite | Un sol fitxer, sense servidor a part; és el que ocupa menys |
+| Base de dades | SQLite, amb `node:sqlite` (inclòs a Node) | Un sol fitxer, sense servidor a part; és el que ocupa menys |
+| Proves | `node:test` (inclòs a Node) | `npm test`; sense dependències noves |
 | Desplegament | Docker Compose | Engega-ho tot igual en qualsevol ordinador (pas 8) |
 
 S'ha descartat PostgreSQL perquè ocupa més i necessita un servidor a part. Comprova les versions estables actuals abans d'instal·lar res de nou.
 
 `AGENTS.md` el genera i el manté Next.js (`next dev` el torna a crear). Es puja al repo tal com és.
 
-## Arquitectura (PROPOSTA)
+Els scripts i el recol·lector s'executen amb Node directament, sense compilar (Node 26 esborra els tipus). Per això:
+- els `import` relatius porten l'extensió `.ts` i no fan servir l'àlies `@/`;
+- els tipus s'importen amb `import type` (`verbatimModuleSyntax`);
+- res de sintaxi que Node no sap esborrar, com `enum` o propietats al constructor (`erasableSyntaxOnly`).
+
+## Arquitectura (DECIDIT)
 
 ```text
 API de Riot  <--  recol·lector  -->  base de dades  <--  web  <--  navegador
@@ -60,24 +66,30 @@ API de Riot  <--  recol·lector  -->  base de dades  <--  web  <--  navegador
 - La **web** només llegeix la base de dades. No truca mai a Riot quan algú obre una pàgina.
 - Així la web és ràpida, no es gasten peticions i la clau de Riot no arriba mai al navegador.
 
-Estructura de carpetes (les carpetes es creen quan hi entra el primer fitxer):
+Estructura per capes. Noms de codi en anglès; comentaris i textos de la web en català.
 
 ```text
-src/app/                     pàgines (cada carpeta és una adreça)
-src/components/              peces de pantalla reutilitzables
-src/lib/                     càlculs purs: ordre de rangs, winrate, KDA
-src/db/                      taules i accés a SQLite
-src/riot/                    client de l'API de Riot i control de límits
-src/worker/                  recol·lector
-tests/                       proves dels càlculs
+src/app/                     PRESENTACIÓ: pàgines (cada carpeta és una adreça; nom obligat per Next.js)
+src/components/              PRESENTACIÓ: peces de pantalla reutilitzables
+src/domain/                  DOMINI: tipus i càlculs purs (rang, KDA, winrate, rànquings, OP.GG)
+src/persistence/             PERSISTÈNCIA: SQLite (taules, desar i llegir)
+src/riot/                    INFRAESTRUCTURA: client de l'API de Riot i control de límits
+src/collector/               el recol·lector: riot -> domain -> persistence
+src/config.ts                variables del .env
+scripts/                     eines per provar des del terminal (no formen part de l'aplicació)
+tests/                       proves (domini i persistència)
 config/players.example.json  format de la llista d'amics (la real, players.json, és ignorada)
 data/                        fitxer de SQLite (ignorat per git)
 .env.example                 noms de les variables, sense valors
 ```
 
+Regla: `src/domain/` no importa res de les altres carpetes. Per afegir una estadística nova al rànquing de tops, s'afegeix una entrada a `STATS` de `src/domain/leaderboards.ts` (i, si cal una dada nova de la partida, una columna a `matches`).
+
+Ordres: `npm test`, `npm run typecheck`, `npm run lint`, `npm run rank -- "Nom#TAG"`, `npm run collect` (cada 5 min), `npm run collect:once`, `npm run standings`.
+
 ## API de Riot
 
-Totes les dades surten de l'API oficial de Riot. **OP.GG no és cap font de dades**: només s'hi enllaça. Comprova el format actual de l'adreça obrint un perfil real.
+Totes les dades surten de l'API oficial de Riot. **OP.GG no és cap font de dades**: només s'hi enllaça, amb el format `https://op.gg/lol/summoners/euw/Nom-TAG` (comprovat el 27/12/2026).
 
 | Dada | Crida | Servidor |
 | --- | --- | --- |
@@ -86,11 +98,11 @@ Totes les dades surten de l'API oficial de Riot. **OP.GG no és cap font de dade
 | Llista de partides | `/lol/match/v5/matches/by-puuid/{puuid}/ids` | `europe` |
 | Detall d'una partida | `/lol/match/v5/matches/{matchId}` | `europe` |
 
-- `euw1` suposa que tothom juga a EUW: PENDENT de confirmar.
+- Tots els jugadors són d'EUW (confirmat): plataforma `euw1`, regió `europe`.
 - La cua Solo/Duo és `RANKED_SOLO_5x5`.
 - Imatges de campions i objectes: Data Dragon, de Riot.
 - **Clau de desenvolupament:** serveix per començar i caduca cada 24 hores.
-- **Clau personal:** és la que cal per a aquest projecte. Es demana registrant-lo a https://developer.riotgames.com. Límit: 20 peticions per segon i 100 cada 2 minuts, per regió.
+- **Clau personal:** és la que cal per a aquest projecte. **Aprovada el 27/12/2026** (no caduca; va al `.env`). Es demana registrant-lo a https://developer.riotgames.com. Límit: 20 peticions per segon i 100 cada 2 minuts, per regió.
 - La clau personal no permet una web oberta a tothom. Cal protegir l'accés, per exemple amb una contrasenya compartida.
 - Riot no permet apostes ni crear un MMR o ELO alternatiu. Ordenar pel rang oficial sí que es pot.
 
@@ -105,6 +117,7 @@ Riot només dona el rang **actual**. L'evolució de l'LP que no es desi es perd,
 ## Càlculs
 
 - **Ordre del rànquing:** tier, després divisió, després LP. De Master en amunt no hi ha divisions.
+- **Partides jugades i winrate** surten de les victòries i derrotes de Riot (tota la temporada). **El KDA** surt de les partides desades des de `SEASON_START`.
 - **Partides jugades:** victòries + derrotes.
 - **Winrate:** victòries / (victòries + derrotes).
 - **KDA:** (kills + assistències) / morts, sumant totes les partides. Amb 0 morts, divideix per 1.
@@ -114,7 +127,7 @@ Riot només dona el rang **actual**. L'evolució de l'LP que no es desi es perd,
 
 - [ ] Guanya el rang en la data final o el màxim assolit? Proposta: el de la data final, mostrant també el màxim.
 - [ ] Quin dia s'acaba?
-- [ ] Quina cua compta? Proposta: només Solo/Duo.
+- [x] Quina cua compta? Només Solo/Duo (cua 420). Les partides comencen a comptar a `SEASON_START` (.env).
 - [ ] Mínim de partides per optar a guanyar i per sortir al rànquing de KDA?
 
 Context: el 2027 tothom comença a Iron IV després d'una partida de col·locació. La temporada arrenca el 6 de gener, segons la premsa.

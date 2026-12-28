@@ -1,0 +1,73 @@
+// Obre la base de dades SQLite i crea les taules si encara no existeixen.
+// SQLite és tota en un sol fitxer (data/dimon.db); no cal cap servidor.
+
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { getDatabasePath } from "../config.ts";
+
+export type Db = DatabaseSync;
+
+const SCHEMA = `
+  -- Jugadors que seguim
+  CREATE TABLE IF NOT EXISTS players (
+    puuid     TEXT PRIMARY KEY,
+    name      TEXT NOT NULL,
+    game_name TEXT NOT NULL,
+    tag_line  TEXT NOT NULL
+  );
+
+  -- Historial de rangs: una fila nova només quan el rang canvia.
+  -- tier NULL = el jugador no té rang en aquell moment.
+  CREATE TABLE IF NOT EXISTS rank_snapshots (
+    id          INTEGER PRIMARY KEY,
+    puuid       TEXT NOT NULL REFERENCES players(puuid),
+    tier        TEXT,
+    division    TEXT,
+    lp          INTEGER NOT NULL,
+    wins        INTEGER NOT NULL,
+    losses      INTEGER NOT NULL,
+    recorded_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS rank_snapshots_by_player ON rank_snapshots (puuid, recorded_at);
+
+  -- Resum de cada partida per a cada jugador nostre que hi ha jugat.
+  CREATE TABLE IF NOT EXISTS matches (
+    match_id         TEXT NOT NULL,
+    puuid            TEXT NOT NULL REFERENCES players(puuid),
+    champion         TEXT NOT NULL,
+    kills            INTEGER NOT NULL,
+    deaths           INTEGER NOT NULL,
+    assists          INTEGER NOT NULL,
+    cs               INTEGER NOT NULL,
+    items            TEXT NOT NULL,     -- llista JSON: [3089, 3020, ...]
+    win              INTEGER NOT NULL,  -- SQLite no té booleans: 1 = sí, 0 = no
+    remake           INTEGER NOT NULL,
+    duration_seconds INTEGER NOT NULL,
+    played_at        TEXT NOT NULL,
+    PRIMARY KEY (match_id, puuid)
+  );
+  CREATE INDEX IF NOT EXISTS matches_by_player ON matches (puuid, played_at);
+`;
+
+export function openDatabase(path: string = getDatabasePath()): Db {
+  mkdirSync(dirname(path), { recursive: true }); // crea la carpeta data/ si no hi és
+  const db = new DatabaseSync(path);
+  // WAL permet que la web llegeixi mentre el recol·lector escriu.
+  db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
+  db.exec(SCHEMA);
+  return db;
+}
+
+/** Executa `fn` dins d'una transacció: o es desa tot, o no es desa res. */
+export function transaction<T>(db: Db, fn: () => T): T {
+  db.exec("BEGIN");
+  try {
+    const result = fn();
+    db.exec("COMMIT");
+    return result;
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}

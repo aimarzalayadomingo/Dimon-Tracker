@@ -33,7 +33,17 @@ cp .env.example .env   # i omple els valors
 npm run dev            # engega la web a http://localhost:3000
 ```
 
-Altres ordres: `npm run build` (compila la versió final) i `npm run lint` (revisa el codi).
+Llista d'amics: copia `config/players.example.json` a `config/players.json` i omple-la.
+
+| Ordre | Què fa |
+| --- | --- |
+| `npm run collect` | Engega el recol·lector (cada 5 minuts) |
+| `npm run collect:once` | Fa una sola volta del recol·lector |
+| `npm run standings` | Escriu al terminal el rànquing, els tops i les últimes partides |
+| `npm run rank -- "Nom#TAG"` | Consulta el rang d'un jugador a Riot |
+| `npm test` | Executa les proves |
+| `npm run typecheck` / `npm run lint` | Revisen els tipus i el codi |
+| `npm run build` | Compila la versió final de la web |
 
 ---
 
