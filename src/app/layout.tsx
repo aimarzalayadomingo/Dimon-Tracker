@@ -1,7 +1,19 @@
 import type { Metadata } from "next";
+import { Barlow, Barlow_Condensed } from "next/font/google";
 import Link from "next/link";
 import { RefreshButton } from "@/components/RefreshButton.tsx";
 import "./globals.css";
+
+// next/font descarrega les lletres de Google Fonts EN COMPILAR la web i les serveix
+// des del nostre servidor: el navegador del visitant no fa cap petició a Google.
+// `variable` crea una variable CSS que fem servir a globals.css (--font-barlow...).
+const barlow = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-barlow" });
+const condensed = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  style: ["normal", "italic"],
+  variable: "--font-condensed",
+});
 
 export const metadata: Metadata = {
   title: "Dimon Tracker",
@@ -12,27 +24,36 @@ export const metadata: Metadata = {
 // i el contingut de cada pàgina s'insereix on diu {children}.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es">
+    <html lang="es" className={`${barlow.variable} ${condensed.variable}`}>
       <body className="flex min-h-screen flex-col">
-        <header className="border-b border-zinc-800 bg-zinc-900/70">
-          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-            <Link href="/" className="text-xl font-black tracking-[0.2em] text-gold">
-              DIMON <span className="text-gold-light">TRACKER</span>
+        <header>
+          <div className="mx-auto flex max-w-5xl flex-wrap items-end justify-between gap-4 px-4 pt-8 pb-5">
+            <Link href="/" className="group leading-none">
+              <span className="font-display text-5xl font-extrabold italic tracking-tight text-zinc-100 uppercase">
+                Dimon
+              </span>
+              <span className="text-outline ml-2 font-display text-5xl font-extrabold italic tracking-tight uppercase group-hover:[-webkit-text-stroke-color:var(--color-volt)]">
+                Tracker
+              </span>
+              <span className="mt-1 block text-xs font-semibold tracking-[0.3em] text-volt uppercase">
+                SoloQ · Temporada 2027
+              </span>
             </Link>
-            {/* <Link> és com un enllaç <a>, però canvia de pàgina sense recarregar-la sencera */}
-            <div className="flex items-center gap-4">
-              <nav className="flex gap-1 text-sm font-medium">
+            <div className="flex items-center gap-2">
+              {/* <Link> és com un enllaç <a>, però canvia de pàgina sense recarregar-la sencera */}
+              <nav className="flex font-display text-lg font-bold tracking-wide uppercase">
                 <NavLink href="/">Ranking</NavLink>
                 <NavLink href="/tops">Tops</NavLink>
               </nav>
               <RefreshButton />
             </div>
           </div>
+          <div className="stripes h-1.5 opacity-80" />
         </header>
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">{children}</main>
 
-        <footer className="border-t border-zinc-800 px-4 py-6 text-center text-xs text-zinc-500">
+        <footer className="border-t border-line px-4 py-6 text-center text-xs text-zinc-600">
           Dimon Tracker no está respaldado por Riot Games y no refleja las opiniones de Riot Games ni de
           nadie que participe oficialmente en la producción o gestión de sus propiedades. Riot Games y todas
           las propiedades asociadas son marcas comerciales o registradas de Riot Games, Inc.
@@ -44,7 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
 function NavLink({ href, children }: { href: "/" | "/tops"; children: React.ReactNode }) {
   return (
-    <Link href={href} className="rounded-md px-3 py-2 text-zinc-300 transition hover:bg-zinc-800 hover:text-gold">
+    <Link href={href} className="px-3 py-1 text-zinc-400 transition hover:text-volt">
       {children}
     </Link>
   );

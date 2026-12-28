@@ -4,7 +4,7 @@ import { openDatabase } from "../src/persistence/db.ts";
 import { getKnownMatchIds, getMatches, saveMatch } from "../src/persistence/matches.ts";
 import { findPlayerByRiotId, upsertPlayer } from "../src/persistence/players.ts";
 import { getLatestRank, saveRankIfChanged } from "../src/persistence/ranks.ts";
-import type { MatchSummary } from "../src/domain/types.ts";
+import { makeMatch } from "./fixtures.ts";
 
 // ":memory:" = base de dades temporal en memòria, nova per a cada prova.
 function freshDb() {
@@ -37,20 +37,8 @@ test("sense rang es desa com a canvi i es llegeix com a null", () => {
 
 test("les partides es desen i es llegeixen iguals, filtrant per data", () => {
   const db = freshDb();
-  const match = (id: string, date: string): MatchSummary => ({
-    matchId: id,
-    puuid: "p1",
-    champion: "Ahri",
-    kills: 8,
-    deaths: 2,
-    assists: 10,
-    cs: 210,
-    items: [3089, 3020, 0, 0, 0, 0, 3340],
-    win: true,
-    remake: false,
-    durationSeconds: 1865,
-    playedAt: new Date(date),
-  });
+  const match = (id: string, date: string) =>
+    makeMatch({ matchId: id, playedAt: new Date(date), firstBlood: true, pentaKills: 1 });
   saveMatch(db, match("EUW1_1", "2026-12-20T18:00:00Z"));
   saveMatch(db, match("EUW1_2", "2027-01-08T18:00:00Z"));
   saveMatch(db, match("EUW1_2", "2027-01-08T18:00:00Z")); // repetida: s'ignora

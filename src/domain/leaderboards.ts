@@ -1,7 +1,17 @@
 // Rànquings: el principal (per rang) i els d'estadístiques (KDA, winrate, partides...).
 
 import { compareRanks } from "./rank.ts";
-import { gamesPlayed, kdaRatio, kdaTotals, winrate, type KdaTotals } from "./stats.ts";
+import {
+  bestWinStreak,
+  gamesPlayed,
+  kdaRatio,
+  killParticipation,
+  matchTotals,
+  perGame,
+  perMinute,
+  winrate,
+  type MatchTotals,
+} from "./stats.ts";
 import type { Player, PlayerData, RankSnapshot } from "./types.ts";
 
 /** Un jugador amb totes les estadístiques ja calculades. */
@@ -10,8 +20,9 @@ export interface PlayerStats {
   rank: RankSnapshot | null;
   games: number;
   winrate: number | null;
-  kdaTotals: KdaTotals;
+  totals: MatchTotals; // sumes de les partides desades (sense remakes)
   kda: number | null;
+  bestWinStreak: number | null;
 }
 
 const byGameName = (a: Player, b: Player) => a.gameName.localeCompare(b.gameName);
@@ -19,14 +30,15 @@ const byGameName = (a: Player, b: Player) => a.gameName.localeCompare(b.gameName
 export function computePlayerStats(data: PlayerData): PlayerStats {
   const wins = data.rank?.wins ?? 0;
   const losses = data.rank?.losses ?? 0;
-  const totals = kdaTotals(data.matches);
+  const totals = matchTotals(data.matches);
   return {
     player: data.player,
     rank: data.rank,
     games: gamesPlayed(wins, losses),
     winrate: winrate(wins, losses),
-    kdaTotals: totals,
+    totals,
     kda: kdaRatio(totals),
+    bestWinStreak: totals.games === 0 ? null : bestWinStreak(data.matches),
   };
 }
 
@@ -42,26 +54,88 @@ export function rankLeaderboard(stats: PlayerStats[]): PlayerStats[] {
 // primeres sangs...) n'hi ha prou amb afegir una entrada a STATS.
 
 export interface StatDefinition {
-  label: string;
+  label: string; // nom curt (títol de la targeta)
+  hint: string; // explicació d'una línia
   value: (s: PlayerStats) => number | null;
   format: (value: number) => string;
 }
 
+const decimals = (n: number) => (v: number) => v.toFixed(n);
+const percent = (v: number) => `${(v * 100).toFixed(1)} %`;
+const integer = (v: number) => Math.round(v).toLocaleString("es-ES");
+
 export const STATS = {
   kda: {
     label: "KDA",
+    hint: "(kills + asistencias) / muertes",
     value: (s) => s.kda,
-    format: (v) => v.toFixed(2),
+    format: decimals(2),
   },
   winrate: {
     label: "Winrate",
+    hint: "Victorias de la temporada en Solo/Duo",
     value: (s) => s.winrate,
-    format: (v) => `${(v * 100).toFixed(1)} %`,
+    format: percent,
   },
   games: {
-    label: "Partidas jugadas",
+    label: "Partidas",
+    hint: "Partidas jugadas en Solo/Duo",
     value: (s) => s.games,
-    format: (v) => String(v),
+    format: integer,
+  },
+  killParticipation: {
+    label: "Participación",
+    hint: "Kills del equipo en las que participa",
+    value: (s) => killParticipation(s.totals),
+    format: percent,
+  },
+  csPerMinute: {
+    label: "CS/min",
+    hint: "Súbditos y monstruos por minuto",
+    value: (s) => perMinute(s.totals.cs, s.totals),
+    format: decimals(1),
+  },
+  damagePerMinute: {
+    label: "Daño/min",
+    hint: "Daño a campeones por minuto",
+    value: (s) => perMinute(s.totals.damageToChampions, s.totals),
+    format: integer,
+  },
+  goldPerMinute: {
+    label: "Oro/min",
+    hint: "Oro ganado por minuto",
+    value: (s) => perMinute(s.totals.gold, s.totals),
+    format: integer,
+  },
+  visionPerMinute: {
+    label: "Visión/min",
+    hint: "Puntuación de visión por minuto",
+    value: (s) => perMinute(s.totals.visionScore, s.totals),
+    format: decimals(2),
+  },
+  turretDamage: {
+    label: "Daño a torres",
+    hint: "Media por partida",
+    value: (s) => perGame(s.totals.damageToTurrets, s.totals),
+    format: integer,
+  },
+  firstBloods: {
+    label: "Primeras sangres",
+    hint: "Total de first bloods",
+    value: (s) => (s.totals.games === 0 ? null : s.totals.firstBloods),
+    format: integer,
+  },
+  pentaKills: {
+    label: "Pentakills",
+    hint: "Total de pentakills",
+    value: (s) => (s.totals.games === 0 ? null : s.totals.pentaKills),
+    format: integer,
+  },
+  bestWinStreak: {
+    label: "Mejor racha",
+    hint: "Victorias seguidas",
+    value: (s) => s.bestWinStreak,
+    format: integer,
   },
 } satisfies Record<string, StatDefinition>;
 
@@ -97,8 +171,8 @@ export function statLeaderboard(stats: PlayerStats[], key: StatKey): StatEntry[]
     });
 }
 
-/** Qui lidera una estadística (el primer del seu rànquing), o null si ningú en té. */
+/** Qui lidera una estadística (el primer del seu rànquing), o null si ningú en té o el millor és 0. */
 export function statLeader(stats: PlayerStats[], key: StatKey): StatEntry | null {
   const first = statLeaderboard(stats, key)[0];
-  return first && first.value !== null ? first : null;
+  return first && first.value !== null && first.value > 0 ? first : null;
 }

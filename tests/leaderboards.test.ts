@@ -3,29 +3,17 @@ import assert from "node:assert/strict";
 import {
   computePlayerStats,
   rankLeaderboard,
+  STAT_KEYS,
+  STATS,
   statLeader,
   statLeaderboard,
 } from "../src/domain/leaderboards.ts";
-import type { MatchSummary, PlayerData, RankSnapshot } from "../src/domain/types.ts";
+import type { PlayerData, RankSnapshot } from "../src/domain/types.ts";
+import { makeMatch } from "./fixtures.ts";
 
 function player(name: string, rank: Omit<RankSnapshot, "recordedAt"> | null, kda?: [number, number, number]): PlayerData {
-  const matches: MatchSummary[] = kda
-    ? [
-        {
-          matchId: `EUW1_${name}`,
-          puuid: name,
-          champion: "Ahri",
-          kills: kda[0],
-          deaths: kda[1],
-          assists: kda[2],
-          cs: 200,
-          items: [0, 0, 0, 0, 0, 0, 0],
-          win: true,
-          remake: false,
-          durationSeconds: 1800,
-          playedAt: new Date("2027-01-10"),
-        },
-      ]
+  const matches = kda
+    ? [makeMatch({ matchId: `EUW1_${name}`, puuid: name, kills: kda[0], deaths: kda[1], assists: kda[2] })]
     : [];
   return {
     player: { puuid: name, name, gameName: name, tagLine: "EUW" },
@@ -64,6 +52,25 @@ test("líder de partides jugades", () => {
   const leader = statLeader(stats, "games");
   assert.equal(leader?.player.name, "Biel");
   assert.equal(leader?.value, 40);
+});
+
+test("totes les estadístiques donen un valor o null, mai un error", () => {
+  for (const key of STAT_KEYS) {
+    for (const s of stats) {
+      const value = STATS[key].value(s);
+      assert.ok(value === null || Number.isFinite(value), `${key} de ${s.player.name}: ${value}`);
+    }
+  }
+});
+
+test("qui no té partides no surt com a líder de les estadístiques de partides", () => {
+  const onlyCarla = [computePlayerStats(carla)];
+  assert.equal(statLeader(onlyCarla, "csPerMinute"), null);
+  assert.equal(statLeader(onlyCarla, "pentaKills"), null);
+});
+
+test("amb un 0 no es lidera res (p. ex. ningú no té cap pentakill)", () => {
+  assert.equal(statLeader(stats, "pentaKills"), null);
 });
 
 test("si ningú té l'estadística, no hi ha líder", () => {

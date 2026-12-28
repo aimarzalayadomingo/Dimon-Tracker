@@ -1,13 +1,37 @@
 @import "tailwindcss";
 
-/* Colors propis: es poden fer servir com els de Tailwind (text-gold, bg-gold, border-gold...) */
+/*
+  Tema propi. Cada variable crea classes de Tailwind:
+    --color-volt  → text-volt, bg-volt, border-volt...
+    --font-display → font-display
+*/
 @theme {
-  --color-gold: #c8aa6e;
-  --color-gold-light: #f0e6d2;
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-condensed), ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #0b0b0f; /* fons */
+  --color-panel: #14141b; /* targetes */
+  --color-line: #262631; /* vores */
+  --color-volt: #d4ff3f; /* l'accent: verd llima elèctric */
+  --color-win: #3ddc97;
+  --color-loss: #ff5a5f;
 }
 
 @layer base {
   body {
-    @apply bg-zinc-950 text-zinc-100 antialiased;
+    @apply bg-ink text-zinc-100 antialiased;
   }
+}
+
+/* Utilitats pròpies: es fan servir com qualsevol classe de Tailwind (class="stripes") */
+
+/* Ratlles en diagonal, com les cintes de "precaució" */
+@utility stripes {
+  background-image: repeating-linear-gradient(-45deg, var(--color-volt) 0 8px, transparent 8px 16px);
+}
+
+/* Text buit per dins, només amb el contorn */
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-zinc-600);
 }

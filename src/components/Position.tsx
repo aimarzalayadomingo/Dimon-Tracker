@@ -1,16 +1,14 @@
-// El número de posició d'un rànquing. Els tres primers, amb colors de medalla.
+// El número de posició, gran com en un marcador. El podi va ple; la resta, només amb el contorn.
 
-const MEDALS: Record<number, string> = {
-  1: "bg-amber-400 text-zinc-950", // or
-  2: "bg-slate-300 text-zinc-950", // plata
-  3: "bg-orange-500 text-zinc-950", // bronze
+const PODIUM: Record<number, string> = {
+  1: "text-volt",
+  2: "text-zinc-200",
+  3: "text-orange-300",
 };
 
 export function Position({ value }: { value: number }) {
-  const style = MEDALS[value] ?? "bg-zinc-800 text-zinc-400";
+  const style = PODIUM[value] ?? "text-outline";
   return (
-    <span className={`inline-flex size-7 items-center justify-center rounded-full text-xs font-bold ${style}`}>
-      {value}
-    </span>
+    <span className={`font-display text-4xl leading-none font-extrabold italic tabular-nums ${style}`}>{value}</span>
   );
 }

@@ -1,14 +1,14 @@
-// Pàgina "/tops/[stat]": el rànquing sencer d'una estadística.
-// Els claudàtors fan que la ruta sigui dinàmica: /tops/kda, /tops/winrate i /tops/games
-// són la MATEIXA pàgina, i el tros de l'adreça arriba a `params.stat`.
+// Pàgina "/tops/[stat]": el rànquing sencer d'una estadística, com un gràfic de barres.
+// Els claudàtors fan que la ruta sigui dinàmica: /tops/kda, /tops/winrate... són la MATEIXA
+// pàgina, i el tros de l'adreça arriba a `params.stat`.
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Loading, PageTitle } from "@/components/PageTitle.tsx";
 import { Position } from "@/components/Position.tsx";
-import { StatValue } from "@/components/StatValue.tsx";
 import { isStatKey, STAT_KEYS, STATS, statLeaderboard, type StatKey } from "@/domain/leaderboards.ts";
+import { formatStatValue } from "@/domain/leaderboards.ts";
 import { loadPlayerStats } from "../../data.ts";
 
 // Diu a Next.js quins valors de [stat] existeixen, perquè pugui preparar la part fixa de cada pàgina.
@@ -22,50 +22,46 @@ export default async function StatPage({ params }: PageProps<"/tops/[stat]">) {
 
   return (
     <>
-      <Link href="/tops" className="text-sm text-zinc-400 hover:text-gold">
+      <Link href="/tops" className="text-sm text-zinc-500 hover:text-volt">
         ← Todos los tops
       </Link>
-      <div className="mt-3">
-        <PageTitle title={`Ranking de ${STATS[stat].label}`} />
+      <div className="mt-4">
+        <PageTitle title={STATS[stat].label} subtitle={STATS[stat].hint} />
       </div>
       <Suspense fallback={<Loading />}>
-        <StatTable stat={stat} />
+        <StatBars stat={stat} />
       </Suspense>
     </>
   );
 }
 
-// Els components reben dades amb "props", com els paràmetres d'una funció: <StatTable stat="kda" />
-async function StatTable({ stat }: { stat: StatKey }) {
-  const stats = await loadPlayerStats();
+// Els components reben dades amb "props", com els paràmetres d'una funció: <StatBars stat="kda" />
+async function StatBars({ stat }: { stat: StatKey }) {
+  const entries = statLeaderboard(await loadPlayerStats(), stat);
+  // La barra més llarga és la del primer; les altres, en proporció.
+  const max = Math.max(...entries.map((e) => e.value ?? 0), 0);
+
   return (
-    <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/60">
-      <table className="w-full text-sm">
-        <thead className="bg-zinc-900 text-left text-xs uppercase tracking-wider text-zinc-400">
-          <tr>
-            <th className="w-16 px-4 py-3">#</th>
-            <th className="px-4 py-3">Jugador</th>
-            <th className="px-4 py-3 text-right">{STATS[stat].label}</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-zinc-800">
-          {statLeaderboard(stats, stat).map((entry, i) => (
-            <tr key={entry.player.puuid} className={i === 0 ? "bg-gold/10" : "hover:bg-zinc-800/50"}>
-              <td className="px-4 py-3">
-                <Position value={i + 1} />
-              </td>
-              <td className="px-4 py-3">
-                <Link href={`/jugador/${entry.player.puuid}`} className="font-semibold hover:text-gold">
-                  {entry.player.gameName}
-                </Link>
-              </td>
-              <td className="px-4 py-3 text-right text-base font-semibold">
-                <StatValue stat={stat} value={entry.value} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="space-y-1.5">
+      {entries.map((entry, i) => {
+        const width = max > 0 && entry.value !== null ? (entry.value / max) * 100 : 0;
+        return (
+          <div key={entry.player.puuid} className="grid grid-cols-[3rem_1fr] items-center gap-4 border border-line bg-panel px-4 py-3">
+            <Position value={i + 1} />
+            <div>
+              <div className="flex items-baseline justify-between gap-4">
+                <span className="truncate font-semibold">{entry.player.gameName}</span>
+                <span className={`font-display text-2xl font-bold tabular-nums ${i === 0 ? "text-volt" : ""}`}>
+                  {formatStatValue(stat, entry.value)}
+                </span>
+              </div>
+              <div className="mt-1.5 h-1.5 bg-line">
+                <div className={`h-full ${i === 0 ? "bg-volt" : "bg-zinc-500"}`} style={{ width: `${width}%` }} />
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

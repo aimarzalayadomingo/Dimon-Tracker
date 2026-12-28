@@ -45,6 +45,14 @@ const SCHEMA = `
     remake           INTEGER NOT NULL,
     duration_seconds INTEGER NOT NULL,
     played_at        TEXT NOT NULL,
+    damage_to_champions INTEGER NOT NULL,
+    damage_to_turrets   INTEGER NOT NULL,
+    gold                INTEGER NOT NULL,
+    vision_score        INTEGER NOT NULL,
+    team_kills          INTEGER NOT NULL,
+    first_blood         INTEGER NOT NULL,
+    penta_kills         INTEGER NOT NULL,
+    largest_multi_kill  INTEGER NOT NULL,
     PRIMARY KEY (match_id, puuid)
   );
   CREATE INDEX IF NOT EXISTS matches_by_player ON matches (puuid, played_at);
@@ -56,8 +64,25 @@ export function openDatabase(path: string = getDatabasePath()): Db {
   // WAL permet que la web llegeixi mentre el recol·lector escriu.
   // busy_timeout: si l'altre programa (web o recol·lector) està escrivint, espera fins a 5 s en lloc de fallar.
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
+  migrate(db);
   db.exec(SCHEMA);
   return db;
+}
+
+/**
+ * Migracions: canvis a l'estructura d'una base de dades que ja té dades.
+ * SQLite guarda un número (user_version) que fem servir per saber en quina versió està.
+ */
+const SCHEMA_VERSION = 2;
+
+function migrate(db: Db): void {
+  const { user_version: version } = db.prepare("PRAGMA user_version").get() as { user_version: number };
+  if (version < 2) {
+    // v2: la taula matches té columnes noves (daño, oro, visión...). Les partides antigues
+    // no les tenen, així que s'esborren: el recol·lector les torna a demanar a Riot.
+    db.exec("DROP TABLE IF EXISTS matches");
+  }
+  db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
 }
 
 let shared: Db | undefined;

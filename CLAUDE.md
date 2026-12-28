@@ -4,7 +4,7 @@ Web privada per seguir una competició de SoloQ de League of Legends entre un gr
 
 Repositori: https://github.com/aimarzalayadomingo/Dimon-Tracker
 
-**Estat (27/12/2026):** backend fet i provat amb dades reals (passos 1-4 i els càlculs del 6 i el 7): domini amb proves, client de Riot, SQLite i recol·lector. Pàgines fetes i amb estil: `/` (rànquing), `/tops`, `/tops/[stat]` i `/jugador/[puuid]` (últimes 5 partides). Falten la contrasenya i Docker (8) i el README amb captures (9). Les seccions marcades com a PROPOSTA o PENDENT no estan decidides: confirma-les abans de construir-hi a sobre, i actualitza aquest fitxer quan es decideixin.
+**Estat (27/12/2026):** backend fet i provat amb dades reals (passos 1-4 i els càlculs del 6 i el 7): domini amb proves, client de Riot, SQLite i recol·lector. Pàgines fetes i amb estil: `/` (rànquing; cada jugador és un desplegable `<details>` amb les últimes 5 partides), `/tops` (12 estadístiques) i `/tops/[stat]` (gràfic de barres). Falten la contrasenya i Docker (8) i el README amb captures (9). Les seccions marcades com a PROPOSTA o PENDENT no estan decidides: confirma-les abans de construir-hi a sobre, i actualitza aquest fitxer quan es decideixin.
 
 ## Com treballar en aquest projecte
 
@@ -84,9 +84,11 @@ data/                        fitxer de SQLite (ignorat per git)
 .env.example                 noms de les variables, sense valors
 ```
 
+Canvis a l'estructura de la base de dades: migració a `migrate()` de `src/persistence/db.ts`, amb `PRAGMA user_version`. Si cal una columna nova a `matches`, es pot esborrar la taula: el recol·lector torna a demanar les partides a Riot.
+
 Regla: `src/domain/` no importa res de les altres carpetes. Per afegir una estadística nova al rànquing de tops, s'afegeix una entrada a `STATS` de `src/domain/leaderboards.ts` (i, si cal una dada nova de la partida, una columna a `matches`).
 
-Pàgines que llegeixen la base de dades: les dades es demanen amb `loadPlayerStats()` de `src/app/data.ts` (fa `await connection()`, perquè `node:sqlite` és síncron i, si no, Next.js llegiria la BD només en compilar), i el component que les fa servir va dins de `<Suspense>` (obligatori amb Cache Components). Disseny propi (no copiar cap web existent): fons fosc, color `gold` definit a `globals.css`, colors per tier a `src/components/RankBadge.tsx`. Les imatges de campions i objectes surten de Data Dragon (`src/app/ddragon.ts`, versió en cache 1 dia); les carrega el navegador directament, sense clau.
+Pàgines que llegeixen la base de dades: les dades es demanen amb `loadPlayerStats()` de `src/app/data.ts` (fa `await connection()`, perquè `node:sqlite` és síncron i, si no, Next.js llegiria la BD només en compilar), i el component que les fa servir va dins de `<Suspense>` (obligatori amb Cache Components). Disseny propi, estil marcador esportiu (no copiar cap web existent): lletres Barlow / Barlow Condensed (`next/font`), un sol accent `volt` (verd llima) i `win`/`loss` definits a `globals.css`, franja i text amb el color del tier a `src/components/RankBadge.tsx`. Evitar l'estètica genèrica (daurat, emojis, targetes arrodonides per tot). Les imatges de campions i objectes surten de Data Dragon (`src/app/ddragon.ts`, versió en cache 1 dia); les carrega el navegador directament, sense clau.
 
 Ordres: `npm test`, `npm run typecheck`, `npm run lint`, `npm run rank -- "Nom#TAG"`, `npm run collect` (cada 5 min), `npm run collect:once`, `npm run standings`.
 

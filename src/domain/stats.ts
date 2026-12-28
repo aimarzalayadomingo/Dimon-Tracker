@@ -50,3 +50,75 @@ export function kdaRatio(totals: KdaTotals): number | null {
   if (totals.games === 0) return null;
   return (totals.kills + totals.assists) / Math.max(totals.deaths, 1);
 }
+
+// --- Totals de partides per a la resta d'estadístiques ---
+
+export interface MatchTotals extends KdaTotals {
+  cs: number;
+  minutes: number;
+  damageToChampions: number;
+  damageToTurrets: number;
+  gold: number;
+  visionScore: number;
+  teamKills: number;
+  firstBloods: number;
+  pentaKills: number;
+}
+
+/** Suma tot el que ens interessa de les partides, sense els remakes. */
+export function matchTotals(matches: MatchSummary[]): MatchTotals {
+  const t: MatchTotals = {
+    ...kdaTotals(matches),
+    cs: 0,
+    minutes: 0,
+    damageToChampions: 0,
+    damageToTurrets: 0,
+    gold: 0,
+    visionScore: 0,
+    teamKills: 0,
+    firstBloods: 0,
+    pentaKills: 0,
+  };
+  for (const m of matches) {
+    if (m.remake) continue;
+    t.cs += m.cs;
+    t.minutes += m.durationSeconds / 60;
+    t.damageToChampions += m.damageToChampions;
+    t.damageToTurrets += m.damageToTurrets;
+    t.gold += m.gold;
+    t.visionScore += m.visionScore;
+    t.teamKills += m.teamKills;
+    t.firstBloods += m.firstBlood ? 1 : 0;
+    t.pentaKills += m.pentaKills;
+  }
+  return t;
+}
+
+/** Un total dividit pels minuts jugats (CS/min, daño/min...). null si no hi ha partides. */
+export function perMinute(total: number, totals: MatchTotals): number | null {
+  return totals.minutes === 0 ? null : total / totals.minutes;
+}
+
+/** Mitjana per partida (daño a torres...). null si no hi ha partides. */
+export function perGame(total: number, totals: MatchTotals): number | null {
+  return totals.games === 0 ? null : total / totals.games;
+}
+
+/** (kills + assistències) / kills de l'equip. Entre 0 i 1. null si no hi ha partides. */
+export function killParticipation(totals: MatchTotals): number | null {
+  if (totals.games === 0) return null;
+  return totals.teamKills === 0 ? 0 : (totals.kills + totals.assists) / totals.teamKills;
+}
+
+/** La ratxa més llarga de victòries seguides (els remakes no la trenquen ni la sumen). */
+export function bestWinStreak(matches: Pick<MatchSummary, "win" | "remake" | "playedAt">[]): number {
+  const inOrder = [...matches].sort((a, b) => a.playedAt.getTime() - b.playedAt.getTime());
+  let best = 0;
+  let current = 0;
+  for (const m of inOrder) {
+    if (m.remake) continue;
+    current = m.win ? current + 1 : 0;
+    best = Math.max(best, current);
+  }
+  return best;
+}

@@ -9,7 +9,7 @@ import { loadPlayerStats } from "../data.ts";
 export default function TopsPage() {
   return (
     <>
-      <PageTitle title="Tops" subtitle="Quién lidera cada estadística. Haz clic para ver el ranking completo." />
+      <PageTitle title="Tops" subtitle="Quién lidera cada estadística" />
       <Suspense fallback={<Loading />}>
         <TopsGrid />
       </Suspense>
@@ -20,22 +20,24 @@ export default function TopsPage() {
 async function TopsGrid() {
   const stats = await loadPlayerStats();
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
-      {/* Una targeta per a cada entrada de STATS: si n'afegim una, sortirà aquí sola. */}
-      {STAT_KEYS.map((key) => {
+    <div className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+      {/* Una casella per a cada entrada de STATS: si n'afegim una, sortirà aquí sola. */}
+      {STAT_KEYS.map((key, i) => {
         const leader = statLeader(stats, key);
         return (
-          <Link
-            key={key}
-            href={`/tops/${key}`}
-            className="group rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 transition hover:border-gold"
-          >
-            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">{STATS[key].label}</p>
-            <p className="mt-3 text-3xl font-bold tabular-nums text-gold">
+          <Link key={key} href={`/tops/${key}`} className="group relative bg-panel p-5 transition hover:bg-ink">
+            <span className="absolute top-4 right-5 font-display text-sm font-bold text-zinc-700 tabular-nums">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <p className="font-display text-sm font-bold tracking-widest text-volt uppercase">{STATS[key].label}</p>
+            <p className="mt-2 font-display text-5xl leading-none font-extrabold italic tabular-nums">
               {leader ? formatStatValue(key, leader.value) : "—"}
             </p>
-            <p className="mt-1 font-medium">{leader ? `👑 ${leader.player.gameName}` : "Nadie todavía"}</p>
-            <p className="mt-4 text-xs text-zinc-500 group-hover:text-gold">Ver el ranking →</p>
+            <p className="mt-3 truncate font-semibold">{leader ? leader.player.gameName : "Nadie todavía"}</p>
+            <p className="mt-1 text-xs text-zinc-600">{STATS[key].hint}</p>
+            <span className="absolute right-5 bottom-4 text-zinc-700 transition group-hover:translate-x-1 group-hover:text-volt">
+              →
+            </span>
           </Link>
         );
       })}

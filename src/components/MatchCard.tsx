@@ -1,4 +1,4 @@
-// La targeta d'una partida, a l'estil d'OP.GG: verda si ha guanyat, vermella si ha perdut.
+// Una partida dins del desplegable d'un jugador: franja verda si ha guanyat, vermella si ha perdut.
 
 import { championIconUrl, itemIconUrl } from "@/app/ddragon.ts";
 import { formatDateTime, formatDuration } from "@/domain/format.ts";
@@ -6,64 +6,70 @@ import { csPerMinute, matchKda } from "@/domain/stats.ts";
 import type { MatchSummary } from "@/domain/types.ts";
 
 const TONES = {
-  win: { label: "Victoria", card: "border-emerald-500 bg-emerald-950/40", text: "text-emerald-400" },
-  loss: { label: "Derrota", card: "border-red-500 bg-red-950/40", text: "text-red-400" },
-  remake: { label: "Remake", card: "border-zinc-600 bg-zinc-900", text: "text-zinc-400" },
+  win: { label: "Victoria", stripe: "bg-win", text: "text-win", bg: "bg-win/5" },
+  loss: { label: "Derrota", stripe: "bg-loss", text: "text-loss", bg: "bg-loss/5" },
+  remake: { label: "Remake", stripe: "bg-zinc-600", text: "text-zinc-500", bg: "" },
 };
+
+const MULTIKILLS: Record<number, string> = { 3: "Triple", 4: "Quadra", 5: "Penta" };
 
 export function MatchCard({ match, version }: { match: MatchSummary; version: string }) {
   const tone = TONES[match.remake ? "remake" : match.win ? "win" : "loss"];
+  const multikill = MULTIKILLS[match.largestMultiKill];
 
   return (
-    <article className={`flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border-l-4 p-3 ${tone.card}`}>
-      {/* Campió */}
-      <div className="flex items-center gap-3">
-        {/* eslint-disable-next-line @next/next/no-img-element -- imatges petites de Data Dragon */}
-        <img
-          src={championIconUrl(version, match.champion)}
-          alt={match.champion}
-          width={48}
-          height={48}
-          className="rounded-lg"
-        />
-        <div className="w-24">
-          <p className={`font-bold ${tone.text}`}>{tone.label}</p>
-          <p className="text-xs text-zinc-400">{match.champion}</p>
-          <p className="text-xs text-zinc-500">{formatDuration(match.durationSeconds)}</p>
+    <article className={`flex items-stretch ${tone.bg}`}>
+      <span className={`w-1 shrink-0 ${tone.stripe}`} />
+      <div className="flex flex-1 flex-wrap items-center gap-x-6 gap-y-2 px-3 py-2">
+        {/* Campió i resultat */}
+        <div className="flex w-44 items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- imatges petites de Data Dragon */}
+          <img src={championIconUrl(version, match.champion)} alt={match.champion} width={40} height={40} />
+          <div className="leading-tight">
+            <p className={`font-display text-lg font-bold uppercase ${tone.text}`}>{tone.label}</p>
+            <p className="text-xs text-zinc-500">
+              {match.champion} · {formatDuration(match.durationSeconds)}
+            </p>
+          </div>
+        </div>
+
+        {/* KDA */}
+        <div className="w-28 leading-tight">
+          <p className="font-display text-xl font-bold tabular-nums">
+            {match.kills}/<span className="text-loss">{match.deaths}</span>/{match.assists}
+          </p>
+          <p className="text-xs text-zinc-500">{matchKda(match).toFixed(2)} KDA</p>
+        </div>
+
+        {/* CS i daño */}
+        <div className="w-28 text-xs leading-5 text-zinc-400 tabular-nums">
+          <p>{csPerMinute(match.cs, match.durationSeconds).toFixed(1)} CS/min</p>
+          <p>{match.damageToChampions.toLocaleString("es-ES")} daño</p>
+        </div>
+
+        {/* Objectes: els 6 primers + el ward (l'últim) */}
+        <div className="flex gap-0.5">
+          {match.items.map((itemId, i) => (
+            <ItemIcon key={i} version={version} itemId={itemId} trinket={i === 6} />
+          ))}
+        </div>
+
+        <div className="ml-auto flex items-center gap-3">
+          {multikill && (
+            <span className="bg-volt px-1.5 font-display text-sm font-extrabold italic text-ink uppercase">{multikill}</span>
+          )}
+          <p className="text-xs text-zinc-600 tabular-nums">{formatDateTime(match.playedAt)}</p>
         </div>
       </div>
-
-      {/* KDA */}
-      <div className="w-28">
-        <p className="font-semibold tabular-nums">
-          {match.kills} / <span className="text-red-400">{match.deaths}</span> / {match.assists}
-        </p>
-        <p className="text-xs text-zinc-400">{matchKda(match).toFixed(2)} KDA</p>
-      </div>
-
-      {/* CS */}
-      <div className="w-24 text-sm">
-        <p className="tabular-nums">{match.cs} CS</p>
-        <p className="text-xs text-zinc-400">{csPerMinute(match.cs, match.durationSeconds).toFixed(1)} / min</p>
-      </div>
-
-      {/* Objectes: els 6 primers + el ward (l'últim) */}
-      <div className="flex gap-1">
-        {match.items.map((itemId, i) => (
-          <ItemIcon key={i} version={version} itemId={itemId} trinket={i === 6} />
-        ))}
-      </div>
-
-      <p className="ml-auto text-xs text-zinc-500">{formatDateTime(match.playedAt)}</p>
     </article>
   );
 }
 
 function ItemIcon({ version, itemId, trinket }: { version: string; itemId: number; trinket: boolean }) {
   const url = itemIconUrl(version, itemId);
-  const shape = trinket ? "rounded-full ml-1" : "rounded";
-  // Espai buit: un quadrat gris del mateix tamany
-  if (url === null) return <span className={`block size-8 bg-zinc-800 ${shape}`} />;
+  const shape = trinket ? "ml-1.5 rounded-full" : "";
+  // Espai buit: un quadrat del mateix tamany
+  if (url === null) return <span className={`block size-7 bg-line/60 ${shape}`} />;
   // eslint-disable-next-line @next/next/no-img-element -- imatges petites de Data Dragon
-  return <img src={url} alt={`Objeto ${itemId}`} width={32} height={32} className={shape} />;
+  return <img src={url} alt={`Objeto ${itemId}`} width={28} height={28} className={shape} />;
 }

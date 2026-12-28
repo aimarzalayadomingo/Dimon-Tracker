@@ -48,3 +48,50 @@ test("els remakes no compten per al KDA", () => {
 test("sense partides no hi ha KDA", () => {
   assert.equal(kdaRatio(kdaTotals([])), null);
 });
+
+// --- Estadístiques de partides ---
+import {
+  bestWinStreak,
+  killParticipation,
+  matchTotals,
+  perGame,
+  perMinute,
+} from "../src/domain/stats.ts";
+import { makeMatch } from "./fixtures.ts";
+
+test("per minut: suma tot i divideix pels minuts totals", () => {
+  // 300 CS en 30 min + 100 CS en 20 min = 400 CS en 50 min = 8/min
+  const t = matchTotals([makeMatch({ cs: 300, durationSeconds: 1800 }), makeMatch({ cs: 100, durationSeconds: 1200 })]);
+  assert.equal(perMinute(t.cs, t), 8);
+});
+
+test("participació en kills", () => {
+  // (8 + 10) / 30 = 60 %
+  assert.equal(killParticipation(matchTotals([makeMatch()])), 0.6);
+});
+
+test("els remakes no compten per a cap estadística", () => {
+  const t = matchTotals([makeMatch({ gold: 10000 }), makeMatch({ gold: 999999, remake: true })]);
+  assert.equal(t.games, 1);
+  assert.equal(perGame(t.gold, t), 10000);
+});
+
+test("primeres sangs i pentakills es sumen", () => {
+  const t = matchTotals([makeMatch({ firstBlood: true, pentaKills: 1 }), makeMatch({ firstBlood: true })]);
+  assert.equal(t.firstBloods, 2);
+  assert.equal(t.pentaKills, 1);
+});
+
+test("millor ratxa de victòries, en ordre de data", () => {
+  const day = (d: number, win: boolean, remake = false) => makeMatch({ playedAt: new Date(`2027-01-0${d}`), win, remake });
+  // Per dates: 1V 2V 3D 4V 5V 6(remake) 7V 8D → la millor ratxa és 4-5-7 = 3 (el remake no la trenca)
+  // Les passem desordenades a propòsit: la funció les ha d'ordenar per data.
+  const matches = [day(8, false), day(4, true), day(1, true), day(6, false, true), day(3, false), day(7, true), day(2, true), day(5, true)];
+  assert.equal(bestWinStreak(matches), 3);
+});
+
+test("sense partides, les mitjanes són null", () => {
+  const t = matchTotals([]);
+  assert.equal(perMinute(t.cs, t), null);
+  assert.equal(killParticipation(t), null);
+});

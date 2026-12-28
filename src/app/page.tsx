@@ -1,78 +1,112 @@
-// Pàgina "/": el rànquing principal, ordenat per rang.
+// Pàgina "/": el rànquing principal. Clicant un jugador, s'hi despleguen les últimes 5 partides.
 
-import Link from "next/link";
 import { Suspense } from "react";
+import { MatchCard } from "@/components/MatchCard.tsx";
 import { OpggLink } from "@/components/OpggLink.tsx";
 import { Loading, PageTitle } from "@/components/PageTitle.tsx";
 import { Position } from "@/components/Position.tsx";
-import { RankBadge } from "@/components/RankBadge.tsx";
-import { StatValue } from "@/components/StatValue.tsx";
+import { RankBadge, TierStripe } from "@/components/RankBadge.tsx";
+import { StatValue, WinrateBar } from "@/components/StatValue.tsx";
 import { rankLeaderboard } from "@/domain/leaderboards.ts";
-import { loadPlayerStats } from "./data.ts";
+import { loadPlayers, type PlayerRow } from "./data.ts";
+import { getDdragonVersion } from "./ddragon.ts";
 
 export default function RankingPage() {
   return (
     <>
-      <PageTitle title="Ranking" subtitle="Solo/Duo · se actualiza solo cada 5 minutos" />
-      {/* Suspense: mentre la taula es prepara, es mostra el "fallback". */}
+      <PageTitle title="Ranking" subtitle="Solo/Duo · clic en un jugador para ver sus últimas partidas" />
+      {/* Suspense: mentre la llista es prepara, es mostra el "fallback". */}
       <Suspense fallback={<Loading />}>
-        <RankingTable />
+        <RankingList />
       </Suspense>
     </>
   );
 }
 
-// Un component és una funció que retorna HTML. Aquest és "async" perquè ha d'esperar les dades.
-async function RankingTable() {
-  const stats = await loadPlayerStats();
-  if (stats.length === 0) {
-    return <p className="text-zinc-400">Todavía no hay jugadores. Ejecuta el recolector.</p>;
-  }
+// Les columnes de la llista. Es fan servir a la capçalera i a cada fila, perquè quadrin.
+const COLUMNS = "grid grid-cols-[3rem_1fr_auto] items-center gap-x-4 md:grid-cols-[3.5rem_1fr_9rem_8rem_4.5rem_4.5rem_1.5rem]";
+
+async function RankingList() {
+  const [players, version] = await Promise.all([loadPlayers(), getDdragonVersion()]);
+  if (players.length === 0) return <p className="text-zinc-500">Todavía no hay jugadores. Ejecuta el recolector.</p>;
+
+  // Ordenem per rang i recuperem les partides de cada jugador.
+  const matchesByPuuid = new Map(players.map((p) => [p.stats.player.puuid, p.recentMatches]));
+  const ordered = rankLeaderboard(players.map((p) => p.stats));
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/60">
-      <table className="w-full text-sm">
-        <thead className="bg-zinc-900 text-left text-xs uppercase tracking-wider text-zinc-400">
-          <tr>
-            <th className="px-4 py-3">#</th>
-            <th className="px-4 py-3">Jugador</th>
-            <th className="px-4 py-3">Rango</th>
-            <th className="px-4 py-3 text-right">Partidas</th>
-            <th className="px-4 py-3 text-right">Winrate</th>
-            <th className="px-4 py-3 text-right">KDA</th>
-            <th className="px-4 py-3"></th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-zinc-800">
-          {/* .map() crea una fila <tr> per a cada jugador. "key" ajuda React a distingir-les. */}
-          {rankLeaderboard(stats).map((s, i) => (
-            <tr key={s.player.puuid} className="transition hover:bg-zinc-800/50">
-              <td className="px-4 py-3">
-                <Position value={i + 1} />
-              </td>
-              <td className="px-4 py-3">
-                <Link href={`/jugador/${s.player.puuid}`} className="font-semibold hover:text-gold">
-                  {s.player.gameName}
-                </Link>
-                <span className="ml-1 text-xs text-zinc-500">#{s.player.tagLine}</span>
-              </td>
-              <td className="px-4 py-3">
-                <RankBadge rank={s.rank} />
-              </td>
-              <td className="px-4 py-3 text-right tabular-nums">{s.games}</td>
-              <td className="px-4 py-3 text-right">
-                <StatValue stat="winrate" value={s.winrate} />
-              </td>
-              <td className="px-4 py-3 text-right">
-                <StatValue stat="kda" value={s.kda} />
-              </td>
-              <td className="px-4 py-3 text-right">
-                <OpggLink riotId={s.player} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div>
+      <div className={`${COLUMNS} hidden px-4 pb-2 text-xs font-semibold tracking-widest text-zinc-600 uppercase md:grid`}>
+        <span>#</span>
+        <span>Jugador</span>
+        <span>Rango</span>
+        <span>Winrate</span>
+        <span className="text-right">KDA</span>
+        <span className="text-right">Partidas</span>
+        <span />
+      </div>
+      <div className="space-y-1.5">
+        {ordered.map((stats, i) => (
+          <PlayerItem
+            key={stats.player.puuid}
+            position={i + 1}
+            row={{ stats, recentMatches: matchesByPuuid.get(stats.player.puuid) ?? [] }}
+            version={version}
+          />
+        ))}
+      </div>
     </div>
+  );
+}
+
+/**
+ * Un jugador com a desplegable. <details> és un element d'HTML que ja ho fa sol, sense JavaScript:
+ *  - <summary> és la part que sempre es veu (la fila); clicant-la, s'obre o es tanca.
+ *  - la resta és el que es desplega (les partides).
+ * name="ranking": tots els <details> amb el mateix nom formen un grup, i només n'hi pot haver un d'obert.
+ */
+function PlayerItem({ position, row, version }: { position: number; row: PlayerRow; version: string }) {
+  const { stats, recentMatches } = row;
+  return (
+    <details name="ranking" className="group border border-line bg-panel open:border-zinc-600">
+      <summary className="flex cursor-pointer list-none items-stretch transition hover:bg-white/[0.03] [&::-webkit-details-marker]:hidden">
+        <TierStripe rank={stats.rank} />
+        <div className={`${COLUMNS} flex-1 px-4 py-3`}>
+          <Position value={position} />
+          <div className="min-w-0">
+            <p className="truncate text-lg font-semibold group-open:text-volt">{stats.player.gameName}</p>
+            <p className="text-xs text-zinc-600">#{stats.player.tagLine}</p>
+          </div>
+          <RankBadge rank={stats.rank} />
+          <div className="hidden md:block">
+            <WinrateBar value={stats.winrate} />
+          </div>
+          <span className="hidden text-right font-display text-lg font-semibold md:block">
+            <StatValue stat="kda" value={stats.kda} />
+          </span>
+          <span className="hidden text-right font-display text-lg font-semibold text-zinc-400 md:block">
+            {stats.games}
+          </span>
+          {/* la fletxa gira quan el desplegable està obert */}
+          <span className="hidden text-zinc-600 transition group-open:rotate-180 md:block">▾</span>
+        </div>
+      </summary>
+
+      <div className="border-t border-line px-4 pt-3 pb-4">
+        <div className="mb-3 flex items-center justify-between">
+          <p className="font-display text-sm font-bold tracking-widest text-zinc-500 uppercase">Últimas partidas</p>
+          <OpggLink riotId={stats.player} />
+        </div>
+        {recentMatches.length === 0 ? (
+          <p className="text-sm text-zinc-500">Todavía no hay partidas desde el inicio de la competición.</p>
+        ) : (
+          <div className="space-y-1">
+            {recentMatches.map((m) => (
+              <MatchCard key={m.matchId} match={m} version={version} />
+            ))}
+          </div>
+        )}
+      </div>
+    </details>
   );
 }

@@ -1,14 +1,23 @@
-// Una estadística formatada. El winrate canvia de color segons si és bo o dolent.
+// Una estadística formatada, i la barra de winrate.
 
 import { formatStatValue, type StatKey } from "@/domain/leaderboards.ts";
 
-function winrateColor(value: number): string {
-  if (value >= 0.55) return "text-emerald-400";
-  if (value < 0.5) return "text-red-400";
-  return "text-zinc-100";
+export function StatValue({ stat, value }: { stat: StatKey; value: number | null }) {
+  return <span className="tabular-nums">{formatStatValue(stat, value)}</span>;
 }
 
-export function StatValue({ stat, value }: { stat: StatKey; value: number | null }) {
-  const color = stat === "winrate" && value !== null ? winrateColor(value) : "text-zinc-100";
-  return <span className={`tabular-nums ${color}`}>{formatStatValue(stat, value)}</span>;
+/** El winrate amb una barra: verda si està per sobre del 50 %, vermella si està per sota. */
+export function WinrateBar({ value }: { value: number | null }) {
+  if (value === null) return <span className="text-zinc-600">—</span>;
+  const color = value >= 0.5 ? "bg-win" : "bg-loss";
+  return (
+    <span className="block">
+      <span className="font-display text-lg font-semibold tabular-nums">{formatStatValue("winrate", value)}</span>
+      <span className="relative mt-1 block h-1 w-full bg-line">
+        <span className={`absolute inset-y-0 left-0 ${color}`} style={{ width: `${value * 100}%` }} />
+        {/* la marca del 50 % */}
+        <span className="absolute inset-y-[-2px] left-1/2 w-px bg-zinc-500" />
+      </span>
+    </span>
+  );
 }

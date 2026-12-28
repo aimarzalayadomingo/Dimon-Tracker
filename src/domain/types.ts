@@ -26,9 +26,17 @@ export interface MatchSummary {
   cs: number; // súbdits + monstres de la jungla
   items: number[]; // 7 identificadors d'objecte (0 = buit); l'últim és el ward
   win: boolean;
-  remake: boolean; // partida acabada amb rendició primerenca: no compta per al KDA
+  remake: boolean; // partida acabada amb rendició primerenca: no compta per a les estadístiques
   durationSeconds: number;
   playedAt: Date;
+  damageToChampions: number;
+  damageToTurrets: number;
+  gold: number;
+  visionScore: number;
+  teamKills: number; // kills de tot el seu equip (per a la participació en kills)
+  firstBlood: boolean;
+  pentaKills: number;
+  largestMultiKill: number; // 2 = doble, 3 = triple, 4 = quadra, 5 = penta
 }
 
 /** Tot el que sabem d'un jugador: les dades en brut, abans de fer càlculs. */

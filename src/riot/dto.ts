@@ -33,6 +33,7 @@ export interface MatchDto {
 
 export interface ParticipantDto {
   puuid: string;
+  teamId: number; // 100 = equip blau, 200 = equip vermell
   championName: string;
   kills: number;
   deaths: number;
@@ -48,4 +49,11 @@ export interface ParticipantDto {
   item6: number;
   win: boolean;
   gameEndedInEarlySurrender: boolean;
+  totalDamageDealtToChampions: number;
+  damageDealtToTurrets: number;
+  goldEarned: number;
+  visionScore: number;
+  firstBloodKill: boolean;
+  pentaKills: number;
+  largestMultiKill: number; // 2 = doble, 3 = triple, 4 = quadra, 5 = penta
 }

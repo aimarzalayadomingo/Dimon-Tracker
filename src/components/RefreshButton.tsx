@@ -14,19 +14,21 @@ export function RefreshButton() {
   const [state, action, pending] = useActionState<RefreshState | null>(refreshNow, null);
 
   return (
-    <form action={action} className="flex items-center gap-3">
-      {state && !pending && (
-        <span className={`hidden text-xs sm:inline ${state.ok ? "text-emerald-400" : "text-amber-400"}`}>
-          {state.message}
-        </span>
-      )}
+    <form action={action} className="relative">
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md border border-gold/60 px-3 py-2 text-sm font-medium text-gold transition hover:bg-gold hover:text-zinc-950 disabled:cursor-wait disabled:opacity-60"
+        className="bg-volt px-4 py-1.5 font-display text-lg font-bold tracking-wide text-ink uppercase transition hover:bg-white disabled:cursor-wait disabled:opacity-60"
       >
-        {pending ? "Actualizando…" : "↻ Actualizar"}
+        {pending ? "Actualizando…" : "Actualizar"}
       </button>
+      {state && !pending && (
+        <p
+          className={`absolute top-full right-0 mt-2 text-xs whitespace-nowrap ${state.ok ? "text-win" : "text-amber-400"}`}
+        >
+          {state.message}
+        </p>
+      )}
     </form>
   );
 }

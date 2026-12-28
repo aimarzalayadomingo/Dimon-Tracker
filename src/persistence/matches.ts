@@ -14,6 +14,14 @@ interface MatchRow {
   remake: number;
   duration_seconds: number;
   played_at: string;
+  damage_to_champions: number;
+  damage_to_turrets: number;
+  gold: number;
+  vision_score: number;
+  team_kills: number;
+  first_blood: number;
+  penta_kills: number;
+  largest_multi_kill: number;
 }
 
 function toMatch(row: MatchRow): MatchSummary {
@@ -30,6 +38,14 @@ function toMatch(row: MatchRow): MatchSummary {
     remake: row.remake === 1,
     durationSeconds: row.duration_seconds,
     playedAt: new Date(row.played_at),
+    damageToChampions: row.damage_to_champions,
+    damageToTurrets: row.damage_to_turrets,
+    gold: row.gold,
+    visionScore: row.vision_score,
+    teamKills: row.team_kills,
+    firstBlood: row.first_blood === 1,
+    pentaKills: row.penta_kills,
+    largestMultiKill: row.largest_multi_kill,
   };
 }
 
@@ -44,9 +60,13 @@ export function getKnownMatchIds(db: Db, puuid: string): Set<string> {
 export function saveMatch(db: Db, m: MatchSummary): void {
   db.prepare(
     `INSERT OR IGNORE INTO matches
-       (match_id, puuid, champion, kills, deaths, assists, cs, items, win, remake, duration_seconds, played_at)
+       (match_id, puuid, champion, kills, deaths, assists, cs, items, win, remake, duration_seconds, played_at,
+        damage_to_champions, damage_to_turrets, gold, vision_score, team_kills, first_blood, penta_kills,
+        largest_multi_kill)
      VALUES
-       (:matchId, :puuid, :champion, :kills, :deaths, :assists, :cs, :items, :win, :remake, :durationSeconds, :playedAt)`,
+       (:matchId, :puuid, :champion, :kills, :deaths, :assists, :cs, :items, :win, :remake, :durationSeconds, :playedAt,
+        :damageToChampions, :damageToTurrets, :gold, :visionScore, :teamKills, :firstBlood, :pentaKills,
+        :largestMultiKill)`,
   ).run({
     matchId: m.matchId,
     puuid: m.puuid,
@@ -60,6 +80,14 @@ export function saveMatch(db: Db, m: MatchSummary): void {
     remake: m.remake ? 1 : 0,
     durationSeconds: m.durationSeconds,
     playedAt: m.playedAt.toISOString(),
+    damageToChampions: m.damageToChampions,
+    damageToTurrets: m.damageToTurrets,
+    gold: m.gold,
+    visionScore: m.visionScore,
+    teamKills: m.teamKills,
+    firstBlood: m.firstBlood ? 1 : 0,
+    pentaKills: m.pentaKills,
+    largestMultiKill: m.largestMultiKill,
   });
 }
 
