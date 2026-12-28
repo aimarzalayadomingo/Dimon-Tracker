@@ -2,7 +2,7 @@
 
 /*
   Tema propi. Cada variable crea classes de Tailwind:
-    --color-volt  → text-volt, bg-volt, border-volt...
+    --color-accent → text-accent, bg-accent, border-accent...
     --font-display → font-display, --font-stat → font-stat
 */
 @theme {
@@ -10,10 +10,10 @@
   --font-display: var(--font-condensed), ui-sans-serif, system-ui, sans-serif;
   --font-stat: var(--font-chakra), ui-monospace, sans-serif; /* rangs, LP i partides */
 
-  --color-ink: #0b0b0f; /* fons */
-  --color-panel: #14141b; /* targetes */
-  --color-line: #262631; /* vores */
-  --color-volt: #d4ff3f; /* l'accent: verd llima elèctric */
+  --color-ink: #0b0912; /* fons: negre morat */
+  --color-panel: #161221; /* targetes */
+  --color-line: #2b2340; /* vores */
+  --color-accent: #b061ff; /* el color principal: lila de dimoni */
   --color-win: #3ddc97;
   --color-loss: #ff5a5f;
 
@@ -26,8 +26,12 @@
 @layer base {
   body {
     @apply bg-ink text-zinc-100 antialiased;
-    /* una llum llima molt suau a dalt de tot */
-    background-image: radial-gradient(70rem 28rem at 50% -12rem, rgb(212 255 63 / 0.07), transparent);
+    /* una llum molt suau del color del tema a dalt de tot */
+    background-image: radial-gradient(
+      70rem 28rem at 50% -12rem,
+      color-mix(in srgb, var(--color-accent) 9%, transparent),
+      transparent
+    );
     background-repeat: no-repeat;
   }
 }
@@ -36,7 +40,7 @@
 
 /* Ratlles en diagonal, com les cintes de "precaució" */
 @utility stripes {
-  background-image: repeating-linear-gradient(-45deg, var(--color-volt) 0 8px, transparent 8px 16px);
+  background-image: repeating-linear-gradient(-45deg, var(--color-accent) 0 8px, transparent 8px 16px);
 }
 
 /* Text buit per dins, només amb el contorn */

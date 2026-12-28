@@ -72,13 +72,13 @@ function PlayerItem({ position, row, version }: { position: number; row: PlayerR
   return (
     <details
       name="ranking"
-      className="group overflow-hidden rounded-2xl border border-line bg-panel transition open:border-volt/30 open:bg-panel/80"
+      className="group overflow-hidden rounded-2xl border border-line bg-panel transition open:border-accent/30 open:bg-panel/80"
     >
       <summary className="cursor-pointer list-none transition hover:bg-white/[0.02] [&::-webkit-details-marker]:hidden">
         <div className={`${COLUMNS} px-5 py-3.5`}>
           <Position value={position} />
           <div className="min-w-0">
-            <p className="truncate text-lg font-semibold group-open:text-volt">{stats.player.gameName}</p>
+            <p className="truncate text-lg font-semibold group-open:text-accent">{stats.player.gameName}</p>
             <p className="text-xs text-zinc-600">#{stats.player.tagLine}</p>
           </div>
           <RankBadge rank={stats.rank} />
@@ -92,7 +92,7 @@ function PlayerItem({ position, row, version }: { position: number; row: PlayerR
             {stats.games}
           </span>
           {/* la fletxa gira quan el desplegable està obert */}
-          <span className="hidden size-6 items-center justify-center rounded-full bg-white/[0.04] text-xs text-zinc-500 transition group-open:rotate-180 group-open:text-volt md:flex">▾</span>
+          <span className="hidden size-6 items-center justify-center rounded-full bg-white/[0.04] text-xs text-zinc-500 transition group-open:rotate-180 group-open:text-accent md:flex">▾</span>
         </div>
       </summary>
 

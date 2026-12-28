@@ -62,7 +62,7 @@ export function MatchCard({ match, version }: { match: MatchSummary; version: st
 
         <div className="ml-auto flex items-center gap-3">
           {multikill && (
-            <span className="rounded-full bg-volt px-2.5 font-display text-sm font-extrabold italic text-ink uppercase">{multikill}</span>
+            <span className="rounded-full bg-accent px-2.5 font-display text-sm font-extrabold italic text-ink uppercase">{multikill}</span>
           )}
           <p className="font-stat text-xs text-zinc-600 tabular-nums">{formatDateTime(match.playedAt)}</p>
         </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Barlow, Barlow_Condensed, Chakra_Petch } from "next/font/google";
 import Link from "next/link";
+import { DemonMark } from "@/components/DemonMark.tsx";
 import { RefreshButton } from "@/components/RefreshButton.tsx";
 import "./globals.css";
 
@@ -31,15 +32,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-screen flex-col">
         <header>
           <div className="mx-auto flex max-w-5xl flex-wrap items-end justify-between gap-4 px-4 pt-8 pb-5">
-            <Link href="/" className="group leading-none">
-              <span className="font-display text-5xl font-extrabold italic tracking-tight text-zinc-100 uppercase">
-                Dimon
-              </span>
-              <span className="text-outline ml-2 font-display text-5xl font-extrabold italic tracking-tight uppercase group-hover:[-webkit-text-stroke-color:var(--color-volt)]">
-                Tracker
-              </span>
-              <span className="mt-1 block text-xs font-semibold tracking-[0.3em] text-volt uppercase">
-                SoloQ · Temporada 2027
+            <Link href="/" className="group flex items-center gap-3 leading-none">
+              <DemonMark className="size-16 shrink-0 text-accent transition group-hover:-rotate-6 group-hover:scale-105" />
+              <span>
+                <span className="font-display text-5xl font-extrabold italic tracking-tight text-zinc-100 uppercase">
+                  Dimon
+                </span>
+                <span className="text-outline ml-2 font-display text-5xl font-extrabold italic tracking-tight uppercase group-hover:[-webkit-text-stroke-color:var(--color-accent)]">
+                  Tracker
+                </span>
+                <span className="mt-1 block text-xs font-semibold tracking-[0.3em] text-accent uppercase">
+                  SoloQ · Temporada 2027
+                </span>
               </span>
             </Link>
             <div className="flex items-center gap-2">
@@ -68,7 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
 function NavLink({ href, children }: { href: "/" | "/tops"; children: React.ReactNode }) {
   return (
-    <Link href={href} className="px-3 py-1 text-zinc-400 transition hover:text-volt">
+    <Link href={href} className="px-3 py-1 text-zinc-400 transition hover:text-accent">
       {children}
     </Link>
   );

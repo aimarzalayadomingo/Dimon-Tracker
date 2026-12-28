@@ -7,7 +7,7 @@ export function OpggLink({ riotId }: { riotId: RiotId }) {
       href={opggUrl(riotId)}
       target="_blank" // pestanya nova
       rel="noreferrer" // OP.GG no sap des de quina web véns
-      className="rounded-full border border-line px-3 py-1 font-display text-sm font-semibold tracking-wide text-zinc-400 uppercase transition hover:border-volt hover:text-volt"
+      className="rounded-full border border-line px-3 py-1 font-display text-sm font-semibold tracking-wide text-zinc-400 uppercase transition hover:border-accent hover:text-accent"
     >
       OP.GG ↗
     </a>

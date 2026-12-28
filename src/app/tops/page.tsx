@@ -30,11 +30,11 @@ async function TopsGrid() {
           <Link
             key={key}
             href={`/tops/${key}`}
-            className="group flex flex-col rounded-2xl border border-line bg-panel p-5 transition hover:-translate-y-0.5 hover:border-volt/40"
+            className="group flex flex-col rounded-2xl border border-line bg-panel p-5 transition hover:-translate-y-0.5 hover:border-accent/40"
           >
             <div className="flex items-center justify-between">
-              <p className="font-display text-2xl font-extrabold tracking-wider text-volt uppercase">{STATS[key].label}</p>
-              <span className="text-zinc-700 transition group-hover:translate-x-0.5 group-hover:text-volt">→</span>
+              <p className="font-display text-2xl font-extrabold tracking-wider text-accent uppercase">{STATS[key].label}</p>
+              <span className="text-zinc-700 transition group-hover:translate-x-0.5 group-hover:text-accent">→</span>
             </div>
             <p className="mt-0.5 text-xs text-zinc-600">{STATS[key].hint}</p>
 

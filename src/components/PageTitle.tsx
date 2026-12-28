@@ -2,7 +2,7 @@ export function PageTitle({ title, subtitle }: { title: string; subtitle?: strin
   return (
     <div className="mb-8 flex flex-wrap items-baseline gap-x-4 gap-y-1">
       <h1 className="font-display text-4xl font-extrabold italic tracking-tight uppercase">
-        <span className="text-volt">/</span> {title}
+        <span className="text-accent">/</span> {title}
       </h1>
       {subtitle && <p className="text-sm text-zinc-500">{subtitle}</p>}
     </div>

@@ -22,7 +22,7 @@ export default async function StatPage({ params }: PageProps<"/tops/[stat]">) {
 
   return (
     <>
-      <Link href="/tops" className="text-sm text-zinc-500 hover:text-volt">
+      <Link href="/tops" className="text-sm text-zinc-500 hover:text-accent">
         ← Todos los tops
       </Link>
       <div className="mt-4">
@@ -46,17 +46,17 @@ async function StatBars({ stat }: { stat: StatKey }) {
       {entries.map((entry, i) => {
         const width = max > 0 && entry.value !== null ? (entry.value / max) * 100 : 0;
         return (
-          <div key={entry.player.puuid} className={`grid grid-cols-[2.5rem_1fr] items-center gap-4 rounded-2xl border bg-panel px-5 py-3.5 ${i === 0 ? "border-volt/30" : "border-line"}`}>
+          <div key={entry.player.puuid} className={`grid grid-cols-[2.5rem_1fr] items-center gap-4 rounded-2xl border bg-panel px-5 py-3.5 ${i === 0 ? "border-accent/30" : "border-line"}`}>
             <Position value={i + 1} />
             <div>
               <div className="flex items-baseline justify-between gap-4">
                 <span className="truncate font-semibold">{entry.player.gameName}</span>
-                <span className={`font-display text-2xl font-bold tabular-nums ${i === 0 ? "text-volt" : ""}`}>
+                <span className={`font-display text-2xl font-bold tabular-nums ${i === 0 ? "text-accent" : ""}`}>
                   {formatStatValue(stat, entry.value)}
                 </span>
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-line">
-                <div className={`h-full rounded-full ${i === 0 ? "bg-volt" : "bg-zinc-500"}`} style={{ width: `${width}%` }} />
+                <div className={`h-full rounded-full ${i === 0 ? "bg-accent" : "bg-zinc-500"}`} style={{ width: `${width}%` }} />
               </div>
             </div>
           </div>
