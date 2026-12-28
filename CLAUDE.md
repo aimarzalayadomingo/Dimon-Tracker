@@ -128,7 +128,7 @@ Riot només dona el rang **actual**. L'evolució de l'LP que no es desi es perd,
 - **KDA:** (kills + assistències) / morts, sumant totes les partides. Amb 0 morts, divideix per 1.
 - Descarta els remakes del KDA (`gameEndedInEarlySurrender`).
 - **LP guanyats** (`src/domain/lpHistory.ts`): diferència entre la foto del rang d'abans de la data i l'última, amb el rang passat a una escala contínua (Iron IV 0 LP = 0, divisió = 100, tier = 400, Master = 2800 + LP) perquè els ascensos sumin bé. Només per restar, no per ordenar. Només compten les fotos des de `SEASON_START` (el reinici a Iron no són LP perduts). "Avui" comença a les 00:00 d'Espanya (`src/domain/time.ts`). Només hi ha historial des del 27/12/2026: Riot no en dona.
-- Colors dels gràfics: `src/components/chartColors.ts`, un per jugador en l'ordre en què es van afegir (8 colors comprovats per a daltonisme; del 9è en amunt, gris).
+- Colors dels gràfics: `src/components/chartColors.ts`, un per jugador en l'ordre en què es van afegir (10 colors comprovats per a daltonisme; de l'11è en amunt, gris). Clicant un nom de la llegenda o una línia, es ressalta aquell jugador.
 
 ## Regles de la competició (PENDENT)
 

@@ -7,7 +7,7 @@ import { seriesColor } from "@/components/chartColors.ts";
 import { LpBalance } from "@/components/LpBalance.tsx";
 import { LpChart } from "@/components/LpChart.tsx";
 import { Loading, PageTitle } from "@/components/PageTitle.tsx";
-import { formatLpChange, DEFAULT_LP_PERIOD, isLpPeriodKey, LP_PERIODS, type LpPeriodKey } from "@/domain/lpHistory.ts";
+import { DEFAULT_LP_PERIOD, isLpPeriodKey, LP_PERIODS, type LpPeriodKey } from "@/domain/lpHistory.ts";
 import { loadLpCharts } from "../data.ts";
 
 export default function ChartsPage({ searchParams }: PageProps<"/graficas">) {
@@ -49,35 +49,22 @@ async function Charts({ searchParams }: Pick<PageProps<"/graficas">, "searchPara
       </section>
 
       <section>
-        <SectionTitle title="Evolución" hint="Pasa el ratón por encima para ver los LP de cada uno" />
+        <SectionTitle title="Evolución" hint="Pasa el ratón para ver los LP · clic en un nombre para resaltarlo" />
         <div className="rounded-2xl border border-line bg-panel p-4">
           {withData.length === 0 ? (
             <p className="py-10 text-center text-zinc-500">Todavía no hay datos de LP para este periodo.</p>
           ) : (
-            <>
-              <LpChart
-                from={from}
-                to={to}
-                series={withData.map((s) => ({
-                  id: s.player.puuid,
-                  name: s.player.gameName,
-                  color: seriesColor(s.colorIndex),
-                  points: s.points,
-                }))}
-              />
-              {/* Llegenda: quin color és cada jugador */}
-              <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-4 text-sm">
-                {withData.map((s) => (
-                  <li key={s.player.puuid} className="flex items-center gap-2">
-                    <span className="h-0.5 w-4 rounded-full" style={{ background: seriesColor(s.colorIndex) }} />
-                    <span className="text-zinc-300">{s.player.gameName}</span>
-                    {s.summary && (
-                      <span className="font-stat text-xs text-zinc-500 tabular-nums">{formatLpChange(s.summary.lp)}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </>
+            <LpChart
+              from={from}
+              to={to}
+              series={withData.map((s) => ({
+                id: s.player.puuid,
+                name: s.player.gameName,
+                color: seriesColor(s.colorIndex),
+                total: s.summary?.lp ?? null,
+                points: s.points,
+              }))}
+            />
           )}
         </div>
       </section>
