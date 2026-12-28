@@ -1,6 +1,7 @@
 // Pàgina "/": el rànquing principal. Clicant un jugador, s'hi despleguen les últimes 5 partides.
 
 import { Suspense } from "react";
+import { LpDelta } from "@/components/LpDelta.tsx";
 import { MatchCard } from "@/components/MatchCard.tsx";
 import { OpggLink } from "@/components/OpggLink.tsx";
 import { Loading, PageTitle } from "@/components/PageTitle.tsx";
@@ -25,14 +26,15 @@ export default function RankingPage() {
 }
 
 // Les columnes de la llista. Es fan servir a la capçalera i a cada fila, perquè quadrin.
-const COLUMNS = "grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-4 md:grid-cols-[2.5rem_1fr_11rem_8rem_4.5rem_4.5rem_1.5rem]";
+const COLUMNS =
+  "grid grid-cols-[2.5rem_1fr_auto_auto] items-center gap-x-4 md:grid-cols-[2.5rem_1fr_11rem_8rem_4.5rem_4.5rem_3rem_1.5rem]";
 
 async function RankingList() {
   const [players, version] = await Promise.all([loadPlayers(), getDdragonVersion()]);
   if (players.length === 0) return <p className="text-zinc-500">Todavía no hay jugadores. Ejecuta el recolector.</p>;
 
-  // Ordenem per rang i recuperem les partides de cada jugador.
-  const matchesByPuuid = new Map(players.map((p) => [p.stats.player.puuid, p.recentMatches]));
+  // Ordenem per rang i recuperem la fila sencera (partides, LP d'avui) de cada jugador.
+  const rowByPuuid = new Map(players.map((p) => [p.stats.player.puuid, p]));
   const ordered = rankLeaderboard(players.map((p) => p.stats));
 
   return (
@@ -45,6 +47,7 @@ async function RankingList() {
         <span>Winrate</span>
         <span className="text-right">KDA</span>
         <span className="text-right">Partidas</span>
+        <span className="text-right" title="LP ganados o perdidos hoy">Hoy</span>
         <span />
       </div>
       <div className="space-y-2">
@@ -52,7 +55,7 @@ async function RankingList() {
           <PlayerItem
             key={stats.player.puuid}
             position={i + 1}
-            row={{ stats, recentMatches: matchesByPuuid.get(stats.player.puuid) ?? [] }}
+            row={rowByPuuid.get(stats.player.puuid)!}
             version={version}
           />
         ))}
@@ -68,7 +71,7 @@ async function RankingList() {
  * name="ranking": tots els <details> amb el mateix nom formen un grup, i només n'hi pot haver un d'obert.
  */
 function PlayerItem({ position, row, version }: { position: number; row: PlayerRow; version: string }) {
-  const { stats, recentMatches } = row;
+  const { stats, recentMatches, lpToday } = row;
   return (
     <details
       name="ranking"
@@ -90,6 +93,11 @@ function PlayerItem({ position, row, version }: { position: number; row: PlayerR
           </span>
           <span className="hidden text-right font-display text-lg font-semibold text-zinc-400 md:block">
             {stats.games}
+          </span>
+          {/* LP d'avui, petit, a la dreta */}
+          <span className="text-right text-sm" title="LP ganados o perdidos hoy">
+            <LpDelta value={lpToday} />
+            <span className="block text-[10px] font-semibold tracking-widest text-zinc-600 uppercase md:hidden">hoy</span>
           </span>
           {/* la fletxa gira quan el desplegable està obert */}
           <span className="hidden size-6 items-center justify-center rounded-full bg-white/[0.04] text-xs text-zinc-500 transition group-open:rotate-180 group-open:text-accent md:flex">▾</span>

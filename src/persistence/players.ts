@@ -22,8 +22,12 @@ export function upsertPlayer(db: Db, p: Player): void {
   ).run({ puuid: p.puuid, name: p.name, gameName: p.gameName, tagLine: p.tagLine });
 }
 
+/**
+ * Tots els jugadors, en l'ordre en què es van afegir (rowid és el número de fila intern de SQLite).
+ * Així cadascú conserva el seu color als gràfics encara que n'entrin de nous.
+ */
 export function listPlayers(db: Db): Player[] {
-  const rows = db.prepare("SELECT * FROM players ORDER BY name").all() as unknown as PlayerRow[];
+  const rows = db.prepare("SELECT * FROM players ORDER BY rowid").all() as unknown as PlayerRow[];
   return rows.map(toPlayer);
 }
 

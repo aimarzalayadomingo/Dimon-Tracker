@@ -1,4 +1,5 @@
-import { isDivision, isTier, type RankedStanding } from "../domain/rank.ts";
+import type { RankPoint } from "../domain/lpHistory.ts";
+import { isDivision, isTier, type Rank, type RankedStanding } from "../domain/rank.ts";
 import type { RankSnapshot } from "../domain/types.ts";
 import type { Db } from "./db.ts";
 
@@ -18,6 +19,23 @@ function getLatestRow(db: Db, puuid: string): RankRow | undefined {
        WHERE puuid = ? ORDER BY recorded_at DESC, id DESC LIMIT 1`,
     )
     .get(puuid) as unknown as RankRow | undefined;
+}
+
+function toRank(row: RankRow): Rank | null {
+  if (row.tier === null || !isTier(row.tier)) return null;
+  const division = row.division !== null && isDivision(row.division) ? row.division : null;
+  return { tier: row.tier, division, lp: row.lp };
+}
+
+/** Les fotos del rang d'un jugador des de `since`, de la més antiga a la més nova (per als LP guanyats). */
+export function getRankHistory(db: Db, puuid: string, since: Date): RankPoint[] {
+  const rows = db
+    .prepare(
+      `SELECT tier, division, lp, wins, losses, recorded_at FROM rank_snapshots
+       WHERE puuid = ? AND recorded_at >= ? ORDER BY recorded_at, id`,
+    )
+    .all(puuid, since.toISOString()) as unknown as RankRow[];
+  return rows.map((row) => ({ rank: toRank(row), wins: row.wins, losses: row.losses, at: new Date(row.recorded_at) }));
 }
 
 /** L'últim rang desat. null si no en tenim cap o si l'últim és "sense rang". */

@@ -5,28 +5,76 @@
 import { connection } from "next/server";
 import { getSeasonStart } from "@/config.ts";
 import { computePlayerStats, type PlayerStats } from "@/domain/leaderboards.ts";
-import type { MatchSummary } from "@/domain/types.ts";
+import {
+  lpSeries,
+  periodStart,
+  periodSummary,
+  type LpPeriodKey,
+  type LpPoint,
+  type PeriodSummary,
+} from "@/domain/lpHistory.ts";
+import { startOfDay } from "@/domain/time.ts";
+import type { MatchSummary, Player } from "@/domain/types.ts";
 import { getSharedDatabase } from "@/persistence/db.ts";
 import { loadAllPlayerData } from "@/persistence/playerData.ts";
+import { listPlayers } from "@/persistence/players.ts";
+import { getRankHistory } from "@/persistence/ranks.ts";
 
 export interface PlayerRow {
   stats: PlayerStats;
   recentMatches: MatchSummary[]; // les 5 últimes, per al desplegable
+  lpToday: number | null; // LP guanyats o perduts avui; null si no tenim cap rang
 }
 
-/** Tots els jugadors, amb les estadístiques i les últimes 5 partides. */
+/** Tots els jugadors, amb les estadístiques, les últimes 5 partides i els LP d'avui. */
 export async function loadPlayers(): Promise<PlayerRow[]> {
   // "Espera't que arribi una visita de veritat abans de continuar."
   // Sense això, Next.js llegiria la base de dades un sol cop en compilar la web
   // i mostraria sempre aquella foto, encara que el recol·lector l'actualitzi.
   await connection();
-  return loadAllPlayerData(getSharedDatabase(), getSeasonStart()).map((data) => ({
+  const db = getSharedDatabase();
+  const seasonStart = getSeasonStart();
+  const today = startOfDay(new Date());
+  return loadAllPlayerData(db, seasonStart).map((data) => ({
     stats: computePlayerStats(data),
     recentMatches: data.matches.slice(0, 5),
+    lpToday: periodSummary(getRankHistory(db, data.player.puuid, seasonStart), today)?.lp ?? null,
   }));
 }
 
 /** Només les estadístiques (per a les pàgines de tops). */
 export async function loadPlayerStats(): Promise<PlayerStats[]> {
   return (await loadPlayers()).map((p) => p.stats);
+}
+
+export interface LpChartSeries {
+  player: Player;
+  colorIndex: number; // sempre el mateix per a cada jugador (ordre en què es va afegir)
+  summary: PeriodSummary | null;
+  points: LpPoint[];
+}
+
+export interface LpCharts {
+  since: number; // inici del període triat (ms)
+  from: number; // inici de l'eix del temps (ms)
+  to: number; // final (ara)
+  series: LpChartSeries[];
+}
+
+/** Les dades de la pàgina de gràfiques per al període triat. */
+export async function loadLpCharts(period: LpPeriodKey): Promise<LpCharts> {
+  await connection();
+  const db = getSharedDatabase();
+  const seasonStart = getSeasonStart();
+  const now = new Date();
+  const since = periodStart(period, now, seasonStart);
+
+  const series = listPlayers(db).map((player, colorIndex) => {
+    const history = getRankHistory(db, player.puuid, seasonStart);
+    return { player, colorIndex, summary: periodSummary(history, since), points: lpSeries(history, since, now) };
+  });
+
+  // Si les dades comencen més tard que el període (p. ex. el recol·lector és nou), l'eix comença on hi ha dades.
+  const firstPoint = Math.min(...series.flatMap((s) => s.points.map((p) => p.at)), now.getTime());
+  return { since: since.getTime(), from: Math.max(since.getTime(), firstPoint), to: now.getTime(), series };
 }

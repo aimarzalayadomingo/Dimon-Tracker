@@ -4,7 +4,7 @@ Web privada per seguir una competició de SoloQ de League of Legends entre un gr
 
 Repositori: https://github.com/aimarzalayadomingo/Dimon-Tracker
 
-**Estat (27/12/2026):** backend fet i provat amb dades reals (passos 1-4 i els càlculs del 6 i el 7): domini amb proves, client de Riot, SQLite i recol·lector. Pàgines fetes i amb estil: `/` (rànquing; cada jugador és un desplegable `<details>` amb les últimes 5 partides), `/tops` (12 estadístiques) i `/tops/[stat]` (gràfic de barres). Falten la contrasenya i Docker (8) i el README amb captures (9). Les seccions marcades com a PROPOSTA o PENDENT no estan decidides: confirma-les abans de construir-hi a sobre, i actualitza aquest fitxer quan es decideixin.
+**Estat (27/12/2026):** backend fet i provat amb dades reals (passos 1-4 i els càlculs del 6 i el 7): domini amb proves, client de Riot, SQLite i recol·lector. Pàgines fetes i amb estil: `/` (rànquing; cada jugador és un desplegable `<details>` amb les últimes 5 partides), `/tops` (12 estadístiques), `/tops/[stat]` (gràfic de barres) i `/graficas` (LP guanyats per període: balance i evolució; columna "Hoy" al rànquing). Falten la contrasenya i Docker (8) i el README amb captures (9). Les seccions marcades com a PROPOSTA o PENDENT no estan decidides: confirma-les abans de construir-hi a sobre, i actualitza aquest fitxer quan es decideixin.
 
 ## Com treballar en aquest projecte
 
@@ -127,6 +127,8 @@ Riot només dona el rang **actual**. L'evolució de l'LP que no es desi es perd,
 - **Winrate:** victòries / (victòries + derrotes).
 - **KDA:** (kills + assistències) / morts, sumant totes les partides. Amb 0 morts, divideix per 1.
 - Descarta els remakes del KDA (`gameEndedInEarlySurrender`).
+- **LP guanyats** (`src/domain/lpHistory.ts`): diferència entre la foto del rang d'abans de la data i l'última, amb el rang passat a una escala contínua (Iron IV 0 LP = 0, divisió = 100, tier = 400, Master = 2800 + LP) perquè els ascensos sumin bé. Només per restar, no per ordenar. Només compten les fotos des de `SEASON_START` (el reinici a Iron no són LP perduts). "Avui" comença a les 00:00 d'Espanya (`src/domain/time.ts`). Només hi ha historial des del 27/12/2026: Riot no en dona.
+- Colors dels gràfics: `src/components/chartColors.ts`, un per jugador en l'ordre en què es van afegir (8 colors comprovats per a daltonisme; del 9è en amunt, gris).
 
 ## Regles de la competició (PENDENT)
 

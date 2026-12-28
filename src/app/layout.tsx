@@ -51,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <nav className="flex font-display text-lg font-bold tracking-wide uppercase">
                 <NavLink href="/">Ranking</NavLink>
                 <NavLink href="/tops">Tops</NavLink>
+                <NavLink href="/graficas">Gráficas</NavLink>
               </nav>
               <RefreshButton />
             </div>
@@ -70,7 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   );
 }
 
-function NavLink({ href, children }: { href: "/" | "/tops"; children: React.ReactNode }) {
+function NavLink({ href, children }: { href: "/" | "/tops" | "/graficas"; children: React.ReactNode }) {
   return (
     <Link href={href} className="px-3 py-1 text-zinc-400 transition hover:text-accent">
       {children}
