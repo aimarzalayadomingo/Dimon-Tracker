@@ -6,11 +6,12 @@ import { getSeasonStart } from "../src/config.ts";
 import { formatDuration, formatKdaLine } from "../src/domain/format.ts";
 import {
   computePlayerStats,
+  formatStatValue as fmt,
   rankLeaderboard,
+  STAT_KEYS,
   STATS,
   statLeader,
   statLeaderboard,
-  type StatKey,
 } from "../src/domain/leaderboards.ts";
 import { formatRank } from "../src/domain/rank.ts";
 import { opggUrl } from "../src/domain/riotId.ts";
@@ -27,7 +28,6 @@ if (data.length === 0) {
 }
 
 const stats = data.map(computePlayerStats);
-const fmt = (key: StatKey, v: number | null) => (v === null ? "—" : STATS[key].format(v));
 
 console.log("\n=== RÀNQUING ===");
 console.table(
@@ -41,7 +41,7 @@ console.table(
   })),
 );
 
-const keys = Object.keys(STATS) as StatKey[];
+const keys = STAT_KEYS;
 
 console.log("\n=== TOPS ===");
 for (const key of keys) {

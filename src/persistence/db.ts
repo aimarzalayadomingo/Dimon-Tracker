@@ -59,6 +59,17 @@ export function openDatabase(path: string = getDatabasePath()): Db {
   return db;
 }
 
+let shared: Db | undefined;
+
+/**
+ * Una sola connexió per a tot el programa (la fa servir la web).
+ * S'obre la primera vegada que algú la demana i després es reutilitza.
+ */
+export function getSharedDatabase(): Db {
+  shared ??= openDatabase();
+  return shared;
+}
+
 /** Executa `fn` dins d'una transacció: o es desa tot, o no es desa res. */
 export function transaction<T>(db: Db, fn: () => T): T {
   db.exec("BEGIN");

@@ -1,1 +1,7 @@
-@import "tailwindcss";
+/*
+  Tailwind desactivat de moment: les pàgines van "sense estils", amb l'aspecte
+  que el navegador dona per defecte. Tailwind esborra aquest aspecte (títols de la
+  mateixa mida que el text, taules sense separació...), i sense classes no es llegiria bé.
+  Quan fem el disseny, traurem el comentari de la línia de sota.
+*/
+/* @import "tailwindcss"; */

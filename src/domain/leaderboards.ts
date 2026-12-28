@@ -65,6 +65,18 @@ export const STATS = {
 
 export type StatKey = keyof typeof STATS;
 
+export const STAT_KEYS = Object.keys(STATS) as StatKey[];
+
+/** Comprova si un text (p. ex. el tros "kda" de l'adreça /tops/kda) és una estadística que existeix. */
+export function isStatKey(value: string): value is StatKey {
+  return (STAT_KEYS as string[]).includes(value);
+}
+
+/** El valor d'una estadística com a text: "3.23", "53.7 %"... o "—" si no en té. */
+export function formatStatValue(key: StatKey, value: number | null): string {
+  return value === null ? "—" : STATS[key].format(value);
+}
+
 export interface StatEntry {
   player: Player;
   value: number | null;

@@ -4,7 +4,7 @@ Web privada per seguir una competició de SoloQ de League of Legends entre un gr
 
 Repositori: https://github.com/aimarzalayadomingo/Dimon-Tracker
 
-**Estat (27/12/2026):** backend fet i provat amb dades reals (passos 1-4 i els càlculs del 6 i el 7): domini amb proves, client de Riot, SQLite i recol·lector. Falten les pàgines (5-7), la contrasenya i Docker (8). Les seccions marcades com a PROPOSTA o PENDENT no estan decidides: confirma-les abans de construir-hi a sobre, i actualitza aquest fitxer quan es decideixin.
+**Estat (27/12/2026):** backend fet i provat amb dades reals (passos 1-4 i els càlculs del 6 i el 7): domini amb proves, client de Riot, SQLite i recol·lector. Pàgines sense estils fetes: `/` (rànquing), `/tops` i `/tops/[stat]`. Falten el detall del jugador (7), els estils, la contrasenya i Docker (8). Les seccions marcades com a PROPOSTA o PENDENT no estan decidides: confirma-les abans de construir-hi a sobre, i actualitza aquest fitxer quan es decideixin.
 
 ## Com treballar en aquest projecte
 
@@ -84,6 +84,8 @@ data/                        fitxer de SQLite (ignorat per git)
 ```
 
 Regla: `src/domain/` no importa res de les altres carpetes. Per afegir una estadística nova al rànquing de tops, s'afegeix una entrada a `STATS` de `src/domain/leaderboards.ts` (i, si cal una dada nova de la partida, una columna a `matches`).
+
+Pàgines que llegeixen la base de dades: les dades es demanen amb `loadPlayerStats()` de `src/app/data.ts` (fa `await connection()`, perquè `node:sqlite` és síncron i, si no, Next.js llegiria la BD només en compilar), i el component que les fa servir va dins de `<Suspense>` (obligatori amb Cache Components). Tailwind està desactivat a `globals.css` fins que es faci el disseny.
 
 Ordres: `npm test`, `npm run typecheck`, `npm run lint`, `npm run rank -- "Nom#TAG"`, `npm run collect` (cada 5 min), `npm run collect:once`, `npm run standings`.
 
