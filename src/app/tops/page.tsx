@@ -33,10 +33,10 @@ async function TopsGrid() {
             className="group flex flex-col rounded-2xl border border-line bg-panel p-5 transition hover:-translate-y-0.5 hover:border-volt/40"
           >
             <div className="flex items-center justify-between">
-              <p className="font-display text-base font-bold tracking-widest text-volt uppercase">{STATS[key].label}</p>
+              <p className="font-display text-2xl font-extrabold tracking-wider text-volt uppercase">{STATS[key].label}</p>
               <span className="text-zinc-700 transition group-hover:translate-x-0.5 group-hover:text-volt">→</span>
             </div>
-            <p className="text-xs text-zinc-600">{STATS[key].hint}</p>
+            <p className="mt-0.5 text-xs text-zinc-600">{STATS[key].hint}</p>
 
             <p className="mt-4 font-display text-5xl leading-none font-bold tabular-nums">
               {leader ? formatStatValue(key, leader.value) : "—"}

@@ -20,14 +20,14 @@ const TIER_PILL: Record<Tier, string> = {
 export function TierPill({ rank }: { rank: Rank | null }) {
   if (rank === null) {
     return (
-      <span className="inline-block rounded-full px-3 py-0.5 font-display text-base font-semibold text-zinc-500 uppercase ring-1 ring-line">
+      <span className="inline-block rounded-full px-3 py-0.5 font-stat text-sm font-semibold text-zinc-500 uppercase ring-1 ring-line">
         Sin rango
       </span>
     );
   }
   return (
     <span
-      className={`inline-block rounded-full px-3 py-0.5 font-display text-base font-bold tracking-wide whitespace-nowrap uppercase ring-1 ${TIER_PILL[rank.tier]}`}
+      className={`inline-block rounded-full px-3 py-0.5 font-stat text-sm font-bold tracking-wider whitespace-nowrap uppercase ring-1 ${TIER_PILL[rank.tier]}`}
     >
       {formatTier(rank.tier)}
       {rank.division && ` ${rank.division}`}
@@ -40,7 +40,9 @@ export function RankBadge({ rank }: { rank: Rank | null }) {
   return (
     <span className="flex items-center gap-2">
       <TierPill rank={rank} />
-      {rank && <span className="text-sm text-zinc-400 tabular-nums">{rank.lp} LP</span>}
+      {rank && <span className="font-stat text-sm font-semibold text-zinc-300 tabular-nums">
+          {rank.lp} <span className="text-zinc-500">LP</span>
+        </span>}
     </span>
   );
 }

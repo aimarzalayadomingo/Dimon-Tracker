@@ -1,9 +1,9 @@
 // La posició en un rànquing: una medalla rodona. El podi, tenyit d'or, plata i bronze.
 
 const PODIUM: Record<number, string> = {
-  1: "bg-volt/15 text-volt ring-volt/40",
-  2: "bg-zinc-300/10 text-zinc-200 ring-zinc-300/30",
-  3: "bg-orange-400/10 text-orange-300 ring-orange-400/30",
+  1: "bg-gold/15 text-gold ring-gold/50",
+  2: "bg-silver/10 text-silver ring-silver/40",
+  3: "bg-bronze/15 text-bronze ring-bronze/50",
 };
 
 export function Position({ value }: { value: number }) {

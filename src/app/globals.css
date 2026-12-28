@@ -3,11 +3,12 @@
 /*
   Tema propi. Cada variable crea classes de Tailwind:
     --color-volt  → text-volt, bg-volt, border-volt...
-    --font-display → font-display
+    --font-display → font-display, --font-stat → font-stat
 */
 @theme {
   --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-condensed), ui-sans-serif, system-ui, sans-serif;
+  --font-stat: var(--font-chakra), ui-monospace, sans-serif; /* rangs, LP i partides */
 
   --color-ink: #0b0b0f; /* fons */
   --color-panel: #14141b; /* targetes */
@@ -15,6 +16,11 @@
   --color-volt: #d4ff3f; /* l'accent: verd llima elèctric */
   --color-win: #3ddc97;
   --color-loss: #ff5a5f;
+
+  /* el podi */
+  --color-gold: #f2c14e;
+  --color-silver: #c9d1db;
+  --color-bronze: #d08a4c;
 }
 
 @layer base {

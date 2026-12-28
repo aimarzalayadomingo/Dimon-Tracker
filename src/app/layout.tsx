@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Barlow, Barlow_Condensed } from "next/font/google";
+import { Barlow, Barlow_Condensed, Chakra_Petch } from "next/font/google";
 import Link from "next/link";
 import { RefreshButton } from "@/components/RefreshButton.tsx";
 import "./globals.css";
@@ -15,6 +15,9 @@ const condensed = Barlow_Condensed({
   variable: "--font-condensed",
 });
 
+// Per als números: rangs, LP i l'interior de les partides.
+const chakra = Chakra_Petch({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-chakra" });
+
 export const metadata: Metadata = {
   title: "Dimon Tracker",
   description: "Competición de SoloQ entre amigos, 2027",
@@ -24,7 +27,7 @@ export const metadata: Metadata = {
 // i el contingut de cada pàgina s'insereix on diu {children}.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${barlow.variable} ${condensed.variable}`}>
+    <html lang="es" className={`${barlow.variable} ${condensed.variable} ${chakra.variable}`}>
       <body className="flex min-h-screen flex-col">
         <header>
           <div className="mx-auto flex max-w-5xl flex-wrap items-end justify-between gap-4 px-4 pt-8 pb-5">

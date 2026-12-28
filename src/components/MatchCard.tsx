@@ -33,7 +33,7 @@ export function MatchCard({ match, version }: { match: MatchSummary; version: st
           />
           <div className="leading-tight">
             <p className={`font-display text-lg font-bold uppercase ${tone.text}`}>{tone.label}</p>
-            <p className="text-xs text-zinc-500">
+            <p className="font-stat text-xs text-zinc-500">
               {match.champion} · {formatDuration(match.durationSeconds)}
             </p>
           </div>
@@ -41,14 +41,14 @@ export function MatchCard({ match, version }: { match: MatchSummary; version: st
 
         {/* KDA */}
         <div className="w-28 leading-tight">
-          <p className="font-display text-xl font-bold tabular-nums">
+          <p className="font-stat text-xl font-bold tabular-nums">
             {match.kills}/<span className="text-loss">{match.deaths}</span>/{match.assists}
           </p>
-          <p className="text-xs text-zinc-500">{matchKda(match).toFixed(2)} KDA</p>
+          <p className="font-stat text-xs text-zinc-500">{matchKda(match).toFixed(2)} KDA</p>
         </div>
 
         {/* CS i daño */}
-        <div className="w-28 text-xs leading-5 text-zinc-400 tabular-nums">
+        <div className="w-28 font-stat text-xs leading-5 text-zinc-400 tabular-nums">
           <p>{csPerMinute(match.cs, match.durationSeconds).toFixed(1)} CS/min</p>
           <p>{match.damageToChampions.toLocaleString("es-ES")} daño</p>
         </div>
@@ -64,7 +64,7 @@ export function MatchCard({ match, version }: { match: MatchSummary; version: st
           {multikill && (
             <span className="rounded-full bg-volt px-2.5 font-display text-sm font-extrabold italic text-ink uppercase">{multikill}</span>
           )}
-          <p className="text-xs text-zinc-600 tabular-nums">{formatDateTime(match.playedAt)}</p>
+          <p className="font-stat text-xs text-zinc-600 tabular-nums">{formatDateTime(match.playedAt)}</p>
         </div>
       </div>
     </article>
