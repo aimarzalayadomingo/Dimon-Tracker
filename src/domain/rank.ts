@@ -76,9 +76,9 @@ export function formatTier(tier: Tier): string {
   return tier.charAt(0) + tier.slice(1).toLowerCase();
 }
 
-/** "Gold II · 47 LP", "Master · 120 LP" o "Sense rang". */
+/** "Gold II · 47 LP", "Master · 120 LP" o "Sin rango". */
 export function formatRank(rank: Rank | null): string {
-  if (rank === null) return "Sense rang";
+  if (rank === null) return "Sin rango";
   const division = rank.division === null ? "" : ` ${rank.division}`;
   return `${formatTier(rank.tier)}${division} · ${rank.lp} LP`;
 }

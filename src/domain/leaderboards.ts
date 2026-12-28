@@ -14,6 +14,8 @@ export interface PlayerStats {
   kda: number | null;
 }
 
+const byGameName = (a: Player, b: Player) => a.gameName.localeCompare(b.gameName);
+
 export function computePlayerStats(data: PlayerData): PlayerStats {
   const wins = data.rank?.wins ?? 0;
   const losses = data.rank?.losses ?? 0;
@@ -28,10 +30,10 @@ export function computePlayerStats(data: PlayerData): PlayerStats {
   };
 }
 
-/** El rànquing principal: del rang més alt al més baix. A igualtat, per ordre alfabètic. */
+/** El rànquing principal: del rang més alt al més baix. A igualtat, per ordre alfabètic del nom de LoL. */
 export function rankLeaderboard(stats: PlayerStats[]): PlayerStats[] {
   return [...stats].sort(
-    (a, b) => compareRanks(a.rank, b.rank) || a.player.name.localeCompare(b.player.name),
+    (a, b) => compareRanks(a.rank, b.rank) || byGameName(a.player, b.player),
   );
 }
 
@@ -57,7 +59,7 @@ export const STATS = {
     format: (v) => `${(v * 100).toFixed(1)} %`,
   },
   games: {
-    label: "Partides jugades",
+    label: "Partidas jugadas",
     value: (s) => s.games,
     format: (v) => String(v),
   },
@@ -88,10 +90,10 @@ export function statLeaderboard(stats: PlayerStats[], key: StatKey): StatEntry[]
   return stats
     .map((s) => ({ player: s.player, value: def.value(s) }))
     .sort((a, b) => {
-      if (a.value === null && b.value === null) return a.player.name.localeCompare(b.player.name);
+      if (a.value === null && b.value === null) return byGameName(a.player, b.player);
       if (a.value === null) return 1;
       if (b.value === null) return -1;
-      return b.value - a.value || a.player.name.localeCompare(b.player.name);
+      return b.value - a.value || byGameName(a.player, b.player);
     });
 }
 

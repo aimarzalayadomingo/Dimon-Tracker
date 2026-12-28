@@ -35,6 +35,16 @@ export function kdaTotals(matches: KdaInput[]): KdaTotals {
   return totals;
 }
 
+/** KDA d'una sola partida (per a la targeta de la partida). */
+export function matchKda(m: Pick<MatchSummary, "kills" | "deaths" | "assists">): number {
+  return (m.kills + m.assists) / Math.max(m.deaths, 1);
+}
+
+/** CS per minut d'una partida. */
+export function csPerMinute(cs: number, durationSeconds: number): number {
+  return durationSeconds === 0 ? 0 : cs / (durationSeconds / 60);
+}
+
 /** (kills + assistències) / morts. Amb 0 morts es divideix per 1. null si no hi ha partides. */
 export function kdaRatio(totals: KdaTotals): number | null {
   if (totals.games === 0) return null;

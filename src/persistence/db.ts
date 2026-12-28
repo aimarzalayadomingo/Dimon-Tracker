@@ -54,7 +54,8 @@ export function openDatabase(path: string = getDatabasePath()): Db {
   mkdirSync(dirname(path), { recursive: true }); // crea la carpeta data/ si no hi és
   const db = new DatabaseSync(path);
   // WAL permet que la web llegeixi mentre el recol·lector escriu.
-  db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
+  // busy_timeout: si l'altre programa (web o recol·lector) està escrivint, espera fins a 5 s en lloc de fallar.
+  db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
   db.exec(SCHEMA);
   return db;
 }

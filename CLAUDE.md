@@ -4,7 +4,7 @@ Web privada per seguir una competició de SoloQ de League of Legends entre un gr
 
 Repositori: https://github.com/aimarzalayadomingo/Dimon-Tracker
 
-**Estat (27/12/2026):** backend fet i provat amb dades reals (passos 1-4 i els càlculs del 6 i el 7): domini amb proves, client de Riot, SQLite i recol·lector. Pàgines sense estils fetes: `/` (rànquing), `/tops` i `/tops/[stat]`. Falten el detall del jugador (7), els estils, la contrasenya i Docker (8). Les seccions marcades com a PROPOSTA o PENDENT no estan decidides: confirma-les abans de construir-hi a sobre, i actualitza aquest fitxer quan es decideixin.
+**Estat (27/12/2026):** backend fet i provat amb dades reals (passos 1-4 i els càlculs del 6 i el 7): domini amb proves, client de Riot, SQLite i recol·lector. Pàgines fetes i amb estil: `/` (rànquing), `/tops`, `/tops/[stat]` i `/jugador/[puuid]` (últimes 5 partides). Falten la contrasenya i Docker (8) i el README amb captures (9). Les seccions marcades com a PROPOSTA o PENDENT no estan decidides: confirma-les abans de construir-hi a sobre, i actualitza aquest fitxer quan es decideixin.
 
 ## Com treballar en aquest projecte
 
@@ -64,9 +64,10 @@ API de Riot  <--  recol·lector  -->  base de dades  <--  web  <--  navegador
 
 - El **recol·lector** és un programa a part que, cada 5 minuts, demana a Riot el que hi ha de nou i ho desa.
 - La **web** només llegeix la base de dades. No truca mai a Riot quan algú obre una pàgina.
+- Excepció: el botó **Actualizar** (`src/app/actions.ts`, una Server Action) executa una volta del recol·lector al servidor, amb un mínim de 60 s entre clics. La clau continua sense arribar al navegador.
 - Així la web és ràpida, no es gasten peticions i la clau de Riot no arriba mai al navegador.
 
-Estructura per capes. Noms de codi en anglès; comentaris i textos de la web en català.
+Estructura per capes. Noms de codi en anglès; comentaris en català; **textos de la web en castellà**. La web mostra el nom del compte de LoL (`gameName#tagLine`), no el sobrenom (`name`) de `players.json`.
 
 ```text
 src/app/                     PRESENTACIÓ: pàgines (cada carpeta és una adreça; nom obligat per Next.js)
@@ -85,7 +86,7 @@ data/                        fitxer de SQLite (ignorat per git)
 
 Regla: `src/domain/` no importa res de les altres carpetes. Per afegir una estadística nova al rànquing de tops, s'afegeix una entrada a `STATS` de `src/domain/leaderboards.ts` (i, si cal una dada nova de la partida, una columna a `matches`).
 
-Pàgines que llegeixen la base de dades: les dades es demanen amb `loadPlayerStats()` de `src/app/data.ts` (fa `await connection()`, perquè `node:sqlite` és síncron i, si no, Next.js llegiria la BD només en compilar), i el component que les fa servir va dins de `<Suspense>` (obligatori amb Cache Components). Tailwind està desactivat a `globals.css` fins que es faci el disseny.
+Pàgines que llegeixen la base de dades: les dades es demanen amb `loadPlayerStats()` de `src/app/data.ts` (fa `await connection()`, perquè `node:sqlite` és síncron i, si no, Next.js llegiria la BD només en compilar), i el component que les fa servir va dins de `<Suspense>` (obligatori amb Cache Components). Disseny propi (no copiar cap web existent): fons fosc, color `gold` definit a `globals.css`, colors per tier a `src/components/RankBadge.tsx`. Les imatges de campions i objectes surten de Data Dragon (`src/app/ddragon.ts`, versió en cache 1 dia); les carrega el navegador directament, sense clau.
 
 Ordres: `npm test`, `npm run typecheck`, `npm run lint`, `npm run rank -- "Nom#TAG"`, `npm run collect` (cada 5 min), `npm run collect:once`, `npm run standings`.
 

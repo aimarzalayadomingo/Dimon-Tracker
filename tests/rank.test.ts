@@ -41,5 +41,5 @@ test("sort ordena del més alt al més baix", () => {
 test("formatRank", () => {
   assert.equal(formatRank(gold2_47), "Gold II · 47 LP");
   assert.equal(formatRank(master_10), "Master · 10 LP");
-  assert.equal(formatRank(null), "Sense rang");
+  assert.equal(formatRank(null), "Sin rango");
 });

@@ -1,6 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { gamesPlayed, kdaRatio, kdaTotals, winrate } from "../src/domain/stats.ts";
+import { csPerMinute, gamesPlayed, kdaRatio, kdaTotals, matchKda, winrate } from "../src/domain/stats.ts";
+
+test("KDA d'una partida", () => {
+  assert.equal(matchKda({ kills: 9, deaths: 4, assists: 5 }), 3.5);
+  assert.equal(matchKda({ kills: 3, deaths: 0, assists: 4 }), 7);
+});
+
+test("CS per minut", () => {
+  assert.equal(csPerMinute(240, 1800), 8); // 240 CS en 30 minuts
+  assert.equal(csPerMinute(0, 0), 0);
+});
 
 const game = (kills: number, deaths: number, assists: number, remake = false) => ({
   kills,

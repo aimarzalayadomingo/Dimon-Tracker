@@ -7,6 +7,21 @@ export function formatDuration(seconds: number): string {
   return `${min}:${String(sec).padStart(2, "0")}`;
 }
 
+/**
+ * "24/12/2026, 13:36". Sempre en hora d'Espanya: l'ordinador on s'executi
+ * (o un contenidor Docker, que per defecte va en UTC) podria tenir una altra zona horària.
+ */
+export function formatDateTime(date: Date): string {
+  return date.toLocaleString("es-ES", {
+    timeZone: "Europe/Madrid",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 /** "8/2/10" */
 export function formatKdaLine(kills: number, deaths: number, assists: number): string {
   return `${kills}/${deaths}/${assists}`;

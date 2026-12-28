@@ -5,7 +5,7 @@ import type { RankedStanding } from "./rank.ts";
 
 export interface Player {
   puuid: string; // identificador fix de Riot, no canvia encara que es canviï el nom
-  name: string; // com l'anomenem nosaltres (ex.: "Aimar")
+  name: string; // sobrenom del config (ex.: "Dimon"); la web mostra el gameName
   gameName: string; // la part del Riot ID abans del # (ex.: "Donnald Pump")
   tagLine: string; // la part després del # (ex.: "Taco")
 }

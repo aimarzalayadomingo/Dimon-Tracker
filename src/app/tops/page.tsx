@@ -2,48 +2,43 @@
 
 import Link from "next/link";
 import { Suspense } from "react";
+import { Loading, PageTitle } from "@/components/PageTitle.tsx";
 import { formatStatValue, STAT_KEYS, STATS, statLeader } from "@/domain/leaderboards.ts";
 import { loadPlayerStats } from "../data.ts";
 
 export default function TopsPage() {
   return (
-    <main>
-      <h2>Tops</h2>
-      <Suspense fallback={<p>Carregant...</p>}>
-        <TopsList />
+    <>
+      <PageTitle title="Tops" subtitle="Quién lidera cada estadística. Haz clic para ver el ranking completo." />
+      <Suspense fallback={<Loading />}>
+        <TopsGrid />
       </Suspense>
-    </main>
+    </>
   );
 }
 
-async function TopsList() {
+async function TopsGrid() {
   const stats = await loadPlayerStats();
   return (
-    <table border={1} cellPadding={6}>
-      <thead>
-        <tr>
-          <th>Estadística</th>
-          <th>Líder</th>
-          <th>Valor</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {/* Una fila per a cada entrada de STATS: si n'afegim una, sortirà aquí sola. */}
-        {STAT_KEYS.map((key) => {
-          const leader = statLeader(stats, key);
-          return (
-            <tr key={key}>
-              <td>{STATS[key].label}</td>
-              <td>{leader ? leader.player.name : "—"}</td>
-              <td>{leader ? formatStatValue(key, leader.value) : "—"}</td>
-              <td>
-                <Link href={`/tops/${key}`}>Veure el rànquing</Link>
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+    <div className="grid gap-4 sm:grid-cols-3">
+      {/* Una targeta per a cada entrada de STATS: si n'afegim una, sortirà aquí sola. */}
+      {STAT_KEYS.map((key) => {
+        const leader = statLeader(stats, key);
+        return (
+          <Link
+            key={key}
+            href={`/tops/${key}`}
+            className="group rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 transition hover:border-gold"
+          >
+            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">{STATS[key].label}</p>
+            <p className="mt-3 text-3xl font-bold tabular-nums text-gold">
+              {leader ? formatStatValue(key, leader.value) : "—"}
+            </p>
+            <p className="mt-1 font-medium">{leader ? `👑 ${leader.player.gameName}` : "Nadie todavía"}</p>
+            <p className="mt-4 text-xs text-zinc-500 group-hover:text-gold">Ver el ranking →</p>
+          </Link>
+        );
+      })}
+    </div>
   );
 }

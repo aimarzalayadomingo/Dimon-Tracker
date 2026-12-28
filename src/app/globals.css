@@ -1,7 +1,13 @@
-/*
-  Tailwind desactivat de moment: les pàgines van "sense estils", amb l'aspecte
-  que el navegador dona per defecte. Tailwind esborra aquest aspecte (títols de la
-  mateixa mida que el text, taules sense separació...), i sense classes no es llegiria bé.
-  Quan fem el disseny, traurem el comentari de la línia de sota.
-*/
-/* @import "tailwindcss"; */
+@import "tailwindcss";
+
+/* Colors propis: es poden fer servir com els de Tailwind (text-gold, bg-gold, border-gold...) */
+@theme {
+  --color-gold: #c8aa6e;
+  --color-gold-light: #f0e6d2;
+}
+
+@layer base {
+  body {
+    @apply bg-zinc-950 text-zinc-100 antialiased;
+  }
+}
