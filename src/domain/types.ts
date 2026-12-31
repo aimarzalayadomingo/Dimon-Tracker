@@ -1,6 +1,7 @@
 // Les entitats del domini: la forma de les dades amb què treballa tota l'aplicació.
 // Són com les classes del model de domini, però només amb atributs (sense mètodes).
 
+import type { Queue } from "./queues.ts";
 import type { RankedStanding } from "./rank.ts";
 
 export interface Player {
@@ -19,6 +20,7 @@ export interface RankSnapshot extends RankedStanding {
 export interface MatchSummary {
   matchId: string;
   puuid: string;
+  queue: Queue; // Solo/Duo o Flex
   champion: string;
   kills: number;
   deaths: number;
@@ -42,6 +44,6 @@ export interface MatchSummary {
 /** Tot el que sabem d'un jugador: les dades en brut, abans de fer càlculs. */
 export interface PlayerData {
   player: Player;
-  rank: RankSnapshot | null; // null = sense rang a la Solo/Duo
+  rank: RankSnapshot | null; // null = sense rang en aquesta cua
   matches: MatchSummary[]; // de la més nova a la més antiga
 }

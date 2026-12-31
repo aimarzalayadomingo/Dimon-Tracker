@@ -2,6 +2,7 @@
 // Fa servir les altres capes: riot/ (d'on surten les dades), domain/ (què són)
 // i persistence/ (on es desen).
 
+import { QUEUE_KEYS, QUEUES, type Queue } from "../domain/queues.ts";
 import { formatRank } from "../domain/rank.ts";
 import { parseRiotId } from "../domain/riotId.ts";
 import type { Player } from "../domain/types.ts";
@@ -11,8 +12,8 @@ import { getKnownMatchIds, saveMatch } from "../persistence/matches.ts";
 import { findPlayerByRiotId, upsertPlayer } from "../persistence/players.ts";
 import { saveRankIfChanged } from "../persistence/ranks.ts";
 import { getAccountByRiotId } from "../riot/account.ts";
-import { getSoloQueueStanding } from "../riot/league.ts";
-import { getMatch, getSoloQueueMatchIds, toMatchSummary } from "../riot/match.ts";
+import { getStandings } from "../riot/league.ts";
+import { getMatch, getRankedMatchIds, toMatchSummary } from "../riot/match.ts";
 import type { MatchDto } from "../riot/dto.ts";
 import type { PlayerConfig } from "./playersConfig.ts";
 
@@ -44,13 +45,15 @@ async function syncPlayers(db: Db, config: PlayerConfig[], log: Log): Promise<Pl
   return players;
 }
 
-/** 2. Rang de cada jugador: es desa una fila nova només si ha canviat. */
+/** 2. Rang de cada jugador a cada cua: es desa una fila nova només si ha canviat. */
 async function updateRanks(db: Db, players: Player[], log: Log): Promise<void> {
   for (const player of players) {
     try {
-      const standing = await getSoloQueueStanding(player.puuid);
-      if (saveRankIfChanged(db, player.puuid, standing)) {
-        log(`Rang de ${player.name}: ${formatRank(standing)}`);
+      const standings = await getStandings(player.puuid); // una petició, totes dues cues
+      for (const queue of QUEUE_KEYS) {
+        if (saveRankIfChanged(db, player.puuid, queue, standings[queue])) {
+          log(`Rang de ${player.name} a ${QUEUES[queue].label}: ${formatRank(standings[queue])}`);
+        }
       }
     } catch (error) {
       log(`Error amb el rang de ${player.name}: ${(error as Error).message}`);
@@ -59,19 +62,29 @@ async function updateRanks(db: Db, players: Player[], log: Log): Promise<void> {
 }
 
 /**
- * 3. Partides noves de cada jugador. Si diversos amics han jugat la mateixa partida,
+ * 3. Partides noves de cada jugador, a cada cua. Si diversos amics han jugat la mateixa partida,
  *    només la demanem un cop (`cache`) i en desem el resum de cadascun.
  */
-async function updateMatches(db: Db, players: Player[], seasonStart: Date, log: Log): Promise<void> {
+async function updateMatches(
+  db: Db,
+  players: Player[],
+  seasonStart: Date,
+  log: Log,
+  recentLimit: number | undefined,
+): Promise<void> {
   const byPuuid = new Map(players.map((p) => [p.puuid, p]));
   const cache = new Map<string, MatchDto>();
 
   for (const player of players) {
+    for (const queue of QUEUE_KEYS) await updatePlayerMatches(player, queue);
+  }
+
+  async function updatePlayerMatches(player: Player, queue: Queue): Promise<void> {
     try {
       const known = getKnownMatchIds(db, player.puuid);
-      const ids = await getSoloQueueMatchIds(player.puuid, seasonStart);
+      const ids = await getRankedMatchIds(player.puuid, queue, seasonStart, recentLimit);
       const newIds = ids.filter((id) => !known.has(id));
-      if (newIds.length === 0) continue;
+      if (newIds.length === 0) return;
 
       for (const matchId of newIds) {
         const match = cache.get(matchId) ?? (await getMatch(matchId));
@@ -85,11 +98,19 @@ async function updateMatches(db: Db, players: Player[], seasonStart: Date, log: 
           }
         });
       }
-      log(`${player.name}: ${newIds.length} partida/es nova/es`);
+      log(`${player.name}: ${newIds.length} partida/es nova/es de ${QUEUES[queue].label}`);
     } catch (error) {
-      log(`Error amb les partides de ${player.name}: ${(error as Error).message}`);
+      log(`Error amb les partides de ${QUEUES[queue].label} de ${player.name}: ${(error as Error).message}`);
     }
   }
+}
+
+export interface CollectOptions {
+  /**
+   * Només mira les N partides més recents de cada jugador i cua (volta lleugera).
+   * El botó "Actualizar" ho fa servir perquè acabi ràpid; la volta normal ho mira tot.
+   */
+  recentMatches?: number;
 }
 
 export async function collectOnce(
@@ -97,8 +118,9 @@ export async function collectOnce(
   config: PlayerConfig[],
   seasonStart: Date,
   log: Log,
+  options: CollectOptions = {},
 ): Promise<void> {
   const players = await syncPlayers(db, config, log);
   await updateRanks(db, players, log);
-  await updateMatches(db, players, seasonStart, log);
+  await updateMatches(db, players, seasonStart, log, options.recentMatches);
 }

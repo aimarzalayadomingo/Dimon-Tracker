@@ -1,15 +1,24 @@
+import { QUEUE_KEYS, QUEUES, type Queue } from "../domain/queues.ts";
 import { isApexTier, isDivision, isTier, type RankedStanding } from "../domain/rank.ts";
 import { riotGet } from "./client.ts";
 import type { LeagueEntryDto } from "./dto.ts";
 
-const SOLO_QUEUE = "RANKED_SOLO_5x5";
+/**
+ * Rang actual a Solo/Duo i a Flex, amb una sola petició: Riot torna una entrada per cada cua
+ * en què el jugador té rang. null = sense rang en aquella cua.
+ */
+export async function getStandings(puuid: string): Promise<Record<Queue, RankedStanding | null>> {
+  const entries = await riotGet<LeagueEntryDto[]>("euw1", `/lol/league/v4/entries/by-puuid/${puuid}`);
+  const standingOf = (queue: Queue) => {
+    const entry = entries.find((e) => e.queueType === QUEUES[queue].leagueType);
+    return entry ? toStanding(entry) : null;
+  };
+  return Object.fromEntries(QUEUE_KEYS.map((q) => [q, standingOf(q)])) as Record<Queue, RankedStanding | null>;
+}
 
 /** Rang actual a la Solo/Duo, o null si el jugador no té rang en aquesta cua. */
 export async function getSoloQueueStanding(puuid: string): Promise<RankedStanding | null> {
-  const entries = await riotGet<LeagueEntryDto[]>("euw1", `/lol/league/v4/entries/by-puuid/${puuid}`);
-  const solo = entries.find((e) => e.queueType === SOLO_QUEUE);
-  if (!solo) return null;
-  return toStanding(solo);
+  return (await getStandings(puuid)).soloq;
 }
 
 /** Converteix la resposta de Riot (text lliure) en el tipus del domini (valors comprovats). */

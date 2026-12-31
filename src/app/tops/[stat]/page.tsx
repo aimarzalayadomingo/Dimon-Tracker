@@ -10,6 +10,7 @@ import { Position } from "@/components/Position.tsx";
 import { isStatKey, STAT_KEYS, STATS, statLeaderboard, type StatKey } from "@/domain/leaderboards.ts";
 import { formatStatValue } from "@/domain/leaderboards.ts";
 import { loadPlayerStats } from "../../data.ts";
+import { getQueue } from "../../queue.ts";
 
 // Diu a Next.js quins valors de [stat] existeixen, perquè pugui preparar la part fixa de cada pàgina.
 export function generateStaticParams() {
@@ -37,7 +38,7 @@ export default async function StatPage({ params }: PageProps<"/tops/[stat]">) {
 
 // Els components reben dades amb "props", com els paràmetres d'una funció: <StatBars stat="kda" />
 async function StatBars({ stat }: { stat: StatKey }) {
-  const entries = statLeaderboard(await loadPlayerStats(), stat);
+  const entries = statLeaderboard(await loadPlayerStats(await getQueue()), stat);
   // La barra més llarga és la del primer; les altres, en proporció.
   const max = Math.max(...entries.map((e) => e.value ?? 0), 0);
 

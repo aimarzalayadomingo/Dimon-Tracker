@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Barlow, Barlow_Condensed, Chakra_Petch } from "next/font/google";
 import Link from "next/link";
 import { DemonMark } from "@/components/DemonMark.tsx";
+import { QUEUE_SCRIPT } from "@/components/queueCookie.ts";
+import { QueueName } from "@/components/QueueName.tsx";
+import { QueueSwitch } from "@/components/QueueSwitch.tsx";
 import { RefreshButton } from "@/components/RefreshButton.tsx";
 import "./globals.css";
 
@@ -21,14 +24,19 @@ const chakra = Chakra_Petch({ subsets: ["latin"], weight: ["500", "600", "700"],
 
 export const metadata: Metadata = {
   title: "Dimon Tracker",
-  description: "Competición de SoloQ entre amigos, 2027",
+  description: "Competición de SoloQ y Flex entre amigos, 2027",
 };
 
 // El layout és el marc comú de totes les pàgines: el que hi ha aquí surt a totes,
 // i el contingut de cada pàgina s'insereix on diu {children}.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${barlow.variable} ${condensed.variable} ${chakra.variable}`}>
+    // suppressHydrationWarning: el script de sota pot posar data-queue abans que React arrenqui,
+    // i així React no avisa que l'HTML del servidor i el del navegador no coincideixen.
+    <html lang="es" suppressHydrationWarning className={`${barlow.variable} ${condensed.variable} ${chakra.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: QUEUE_SCRIPT }} />
+      </head>
       <body className="flex min-h-screen flex-col">
         <header>
           <div className="mx-auto flex max-w-5xl flex-wrap items-end justify-between gap-4 px-4 pt-8 pb-5">
@@ -42,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   Tracker
                 </span>
                 <span className="mt-1 block text-xs font-semibold tracking-[0.3em] text-accent uppercase">
-                  SoloQ · Temporada 2027
+                  <QueueName /> · Temporada 2027
                 </span>
               </span>
             </Link>
@@ -60,6 +68,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </header>
 
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">{children}</main>
+
+        {/* La pestanya del lateral per canviar entre SoloQ i Flex */}
+        <QueueSwitch />
 
         <footer className="border-t border-line px-4 py-6 text-center text-xs text-zinc-600">
           Dimon Tracker no está respaldado por Riot Games y no refleja las opiniones de Riot Games ni de

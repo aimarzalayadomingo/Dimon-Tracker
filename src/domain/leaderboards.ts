@@ -9,6 +9,7 @@ import {
   matchTotals,
   perGame,
   perMinute,
+  soloGameCounts,
   winrate,
   type MatchTotals,
 } from "./stats.ts";
@@ -23,6 +24,7 @@ export interface PlayerStats {
   totals: MatchTotals; // sumes de les partides desades (sense remakes)
   kda: number | null;
   bestWinStreak: number | null;
+  soloGames: number | null; // partides sense cap altre jugador del rànquing a l'equip (vegeu computeAllPlayerStats)
 }
 
 const byGameName = (a: Player, b: Player) => a.gameName.localeCompare(b.gameName);
@@ -39,7 +41,17 @@ export function computePlayerStats(data: PlayerData): PlayerStats {
     totals,
     kda: kdaRatio(totals),
     bestWinStreak: totals.games === 0 ? null : bestWinStreak(data.matches),
+    soloGames: null, // necessita les partides de tothom: el calcula computeAllPlayerStats
   };
+}
+
+/** Les estadístiques de tots els jugadors, incloses les que depenen dels altres (partides en solitari). */
+export function computeAllPlayerStats(all: PlayerData[]): PlayerStats[] {
+  const solo = soloGameCounts(all.map((d) => d.matches));
+  return all.map((data) => {
+    const stats = computePlayerStats(data);
+    return { ...stats, soloGames: stats.totals.games === 0 ? null : (solo.get(data.player.puuid) ?? 0) };
+  });
 }
 
 /** El rànquing principal: del rang més alt al més baix. A igualtat, per ordre alfabètic del nom de LoL. */
@@ -73,14 +85,20 @@ export const STATS = {
   },
   winrate: {
     label: "Winrate",
-    hint: "Victorias de la temporada en Solo/Duo",
+    hint: "Victorias de la temporada en esta cola",
     value: (s) => s.winrate,
     format: percent,
   },
   games: {
     label: "Partidas",
-    hint: "Partidas jugadas en Solo/Duo",
+    hint: "Partidas jugadas en esta cola",
     value: (s) => s.games,
+    format: integer,
+  },
+  soloGames: {
+    label: "Partidas solo",
+    hint: "Sin nadie más del ranking en su equipo",
+    value: (s) => s.soloGames,
     format: integer,
   },
   killParticipation: {

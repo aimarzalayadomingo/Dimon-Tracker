@@ -9,6 +9,7 @@ import { LpChart } from "@/components/LpChart.tsx";
 import { Loading, PageTitle } from "@/components/PageTitle.tsx";
 import { DEFAULT_LP_PERIOD, isLpPeriodKey, LP_PERIODS, type LpPeriodKey } from "@/domain/lpHistory.ts";
 import { loadLpCharts } from "../data.ts";
+import { getQueue } from "../queue.ts";
 
 export default function ChartsPage({ searchParams }: PageProps<"/graficas">) {
   return (
@@ -25,7 +26,7 @@ export default function ChartsPage({ searchParams }: PageProps<"/graficas">) {
 async function Charts({ searchParams }: Pick<PageProps<"/graficas">, "searchParams">) {
   const { periodo } = await searchParams;
   const period: LpPeriodKey = isLpPeriodKey(periodo) ? periodo : DEFAULT_LP_PERIOD;
-  const { since, from, to, series } = await loadLpCharts(period);
+  const { since, from, to, series } = await loadLpCharts(period, await getQueue());
   const withData = series.filter((s) => s.points.length > 0);
   const label = LP_PERIODS.find((p) => p.key === period)?.label ?? "";
 

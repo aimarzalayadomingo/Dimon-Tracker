@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { opggUrl, parseRiotId } from "../src/domain/riotId.ts";
+import { deeplolUrl, opggUrl, parseRiotId } from "../src/domain/riotId.ts";
 
 test("parseRiotId separa nom i tag, amb espais al nom", () => {
   assert.deepEqual(parseRiotId("Donnald Pump#Taco"), { gameName: "Donnald Pump", tagLine: "Taco" });
@@ -16,5 +16,12 @@ test("opggUrl codifica l'espai", () => {
   assert.equal(
     opggUrl({ gameName: "Donnald Pump", tagLine: "Taco" }),
     "https://op.gg/lol/summoners/euw/Donnald%20Pump-Taco",
+  );
+});
+
+test("deeplolUrl té el format de DeepLOL i codifica l'espai", () => {
+  assert.equal(
+    deeplolUrl({ gameName: "Donnald Pump", tagLine: "Taco" }),
+    "https://www.deeplol.gg/summoner/euw/Donnald%20Pump-Taco",
   );
 });

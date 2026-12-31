@@ -122,3 +122,32 @@ export function bestWinStreak(matches: Pick<MatchSummary, "win" | "remake" | "pl
   }
   return best;
 }
+
+/**
+ * Partides "en solitari" de cada jugador: les que ha jugat sense cap altre jugador del rànquing
+ * al seu equip. Rep les partides de TOTS els jugadors, perquè cal mirar qui més hi era.
+ *
+ * Només guardem si cadascú va guanyar o perdre, no l'equip. Però en una partida un equip guanya
+ * i l'altre perd: dos jugadors eren al mateix equip si tenen el mateix resultat.
+ * Els remakes no compten. Retorna puuid → nombre de partides.
+ */
+export function soloGameCounts(
+  matchesByPlayer: Pick<MatchSummary, "matchId" | "puuid" | "win" | "remake">[][],
+): Map<string, number> {
+  // Per a cada partida, qui dels nostres hi era i amb quin resultat.
+  const byMatch = new Map<string, { puuid: string; win: boolean }[]>();
+  for (const m of matchesByPlayer.flat()) {
+    const list = byMatch.get(m.matchId) ?? [];
+    list.push({ puuid: m.puuid, win: m.win });
+    byMatch.set(m.matchId, list);
+  }
+
+  const counts = new Map<string, number>();
+  for (const m of matchesByPlayer.flat()) {
+    if (m.remake) continue;
+    const teammates = byMatch.get(m.matchId)!.filter((o) => o.puuid !== m.puuid && o.win === m.win);
+    if (teammates.length === 0) counts.set(m.puuid, (counts.get(m.puuid) ?? 0) + 1);
+    else counts.set(m.puuid, counts.get(m.puuid) ?? 0);
+  }
+  return counts;
+}

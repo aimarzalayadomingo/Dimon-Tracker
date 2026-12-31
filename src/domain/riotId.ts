@@ -1,4 +1,4 @@
-// Riot ID ("Nom#TAG") i enllaç a OP.GG.
+// Riot ID ("Nom#TAG") i enllaços a OP.GG i DeepLOL.
 
 export interface RiotId {
   gameName: string;
@@ -26,4 +26,9 @@ export function formatRiotId(id: RiotId): string {
  */
 export function opggUrl(id: RiotId): string {
   return `https://op.gg/lol/summoners/euw/${encodeURIComponent(`${id.gameName}-${id.tagLine}`)}`;
+}
+
+/** Enllaç al perfil de DeepLOL (servidor EUW). Format: https://www.deeplol.gg/summoner/euw/Nom-TAG */
+export function deeplolUrl(id: RiotId): string {
+  return `https://www.deeplol.gg/summoner/euw/${encodeURIComponent(`${id.gameName}-${id.tagLine}`)}`;
 }

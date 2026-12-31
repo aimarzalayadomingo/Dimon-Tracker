@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Loading, PageTitle } from "@/components/PageTitle.tsx";
 import { formatStatValue, STAT_KEYS, STATS, statLeader, statLeaderboard } from "@/domain/leaderboards.ts";
 import { loadPlayerStats } from "../data.ts";
+import { getQueue } from "../queue.ts";
 
 export default function TopsPage() {
   return (
@@ -18,7 +19,7 @@ export default function TopsPage() {
 }
 
 async function TopsGrid() {
-  const stats = await loadPlayerStats();
+  const stats = await loadPlayerStats(await getQueue());
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {/* Una targeta per a cada entrada de STATS: si n'afegim una, sortirà aquí sola. */}

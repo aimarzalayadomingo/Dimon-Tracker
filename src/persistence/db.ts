@@ -17,11 +17,12 @@ const SCHEMA = `
     tag_line  TEXT NOT NULL
   );
 
-  -- Historial de rangs: una fila nova només quan el rang canvia.
+  -- Historial de rangs: una fila nova només quan el rang canvia, per a cada cua.
   -- tier NULL = el jugador no té rang en aquell moment.
   CREATE TABLE IF NOT EXISTS rank_snapshots (
     id          INTEGER PRIMARY KEY,
     puuid       TEXT NOT NULL REFERENCES players(puuid),
+    queue_id    INTEGER NOT NULL DEFAULT 420, -- 420 = Solo/Duo, 440 = Flex
     tier        TEXT,
     division    TEXT,
     lp          INTEGER NOT NULL,
@@ -29,12 +30,13 @@ const SCHEMA = `
     losses      INTEGER NOT NULL,
     recorded_at TEXT NOT NULL
   );
-  CREATE INDEX IF NOT EXISTS rank_snapshots_by_player ON rank_snapshots (puuid, recorded_at);
+  CREATE INDEX IF NOT EXISTS rank_snapshots_by_player_queue ON rank_snapshots (puuid, queue_id, recorded_at);
 
   -- Resum de cada partida per a cada jugador nostre que hi ha jugat.
   CREATE TABLE IF NOT EXISTS matches (
     match_id         TEXT NOT NULL,
     puuid            TEXT NOT NULL REFERENCES players(puuid),
+    queue_id         INTEGER NOT NULL DEFAULT 420, -- 420 = Solo/Duo, 440 = Flex
     champion         TEXT NOT NULL,
     kills            INTEGER NOT NULL,
     deaths           INTEGER NOT NULL,
@@ -55,7 +57,7 @@ const SCHEMA = `
     largest_multi_kill  INTEGER NOT NULL,
     PRIMARY KEY (match_id, puuid)
   );
-  CREATE INDEX IF NOT EXISTS matches_by_player ON matches (puuid, played_at);
+  CREATE INDEX IF NOT EXISTS matches_by_player_queue ON matches (puuid, queue_id, played_at);
 `;
 
 export function openDatabase(path: string = getDatabasePath()): Db {
@@ -73,7 +75,7 @@ export function openDatabase(path: string = getDatabasePath()): Db {
  * Migracions: canvis a l'estructura d'una base de dades que ja té dades.
  * SQLite guarda un número (user_version) que fem servir per saber en quina versió està.
  */
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 function migrate(db: Db): void {
   const { user_version: version } = db.prepare("PRAGMA user_version").get() as { user_version: number };
@@ -82,7 +84,26 @@ function migrate(db: Db): void {
     // no les tenen, així que s'esborren: el recol·lector les torna a demanar a Riot.
     db.exec("DROP TABLE IF EXISTS matches");
   }
+  if (version < 3) {
+    // v3: Flex. Les dues taules tenen una columna nova, queue_id. Tot el que hi havia era de
+    // Solo/Duo, i per això el valor per defecte és 420. Els índexs antics se substitueixen.
+    for (const table of ["rank_snapshots", "matches"]) {
+      if (tableExists(db, table) && !columnExists(db, table, "queue_id")) {
+        db.exec(`ALTER TABLE ${table} ADD COLUMN queue_id INTEGER NOT NULL DEFAULT 420`);
+      }
+    }
+    db.exec("DROP INDEX IF EXISTS rank_snapshots_by_player; DROP INDEX IF EXISTS matches_by_player;");
+  }
   db.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
+}
+
+function tableExists(db: Db, table: string): boolean {
+  return db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table) !== undefined;
+}
+
+function columnExists(db: Db, table: string, column: string): boolean {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+  return columns.some((c) => c.name === column);
 }
 
 let shared: Db | undefined;

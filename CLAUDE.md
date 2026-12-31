@@ -4,7 +4,7 @@ Web privada per seguir una competició de SoloQ de League of Legends entre un gr
 
 Repositori: https://github.com/aimarzalayadomingo/Dimon-Tracker
 
-**Estat (27/12/2026):** backend fet i provat amb dades reals (passos 1-4 i els càlculs del 6 i el 7): domini amb proves, client de Riot, SQLite i recol·lector. Pàgines fetes i amb estil: `/` (rànquing; cada jugador és un desplegable `<details>` amb les últimes 5 partides), `/tops` (12 estadístiques), `/tops/[stat]` (gràfic de barres) i `/graficas` (LP guanyats per període: balance i evolució; columna "Hoy" al rànquing). Falten la contrasenya i Docker (8) i el README amb captures (9). Les seccions marcades com a PROPOSTA o PENDENT no estan decidides: confirma-les abans de construir-hi a sobre, i actualitza aquest fitxer quan es decideixin.
+**Estat (27/12/2026):** backend fet i provat amb dades reals (passos 1-4 i els càlculs del 6 i el 7): domini amb proves, client de Riot, SQLite i recol·lector. Pàgines fetes i amb estil: `/` (rànquing; cada jugador és un desplegable `<details>` amb les últimes 5 partides), `/tops` (12 estadístiques), `/tops/[stat]` (gràfic de barres) i `/graficas` (LP guanyats per període: balance i evolució; columna "Hoy" al rànquing). Tot es pot veure de **SoloQ o de Flex** amb la pestanya lateral dreta (`QueueSwitch`). Falten la contrasenya i Docker (8) i el README amb captures (9). Les seccions marcades com a PROPOSTA o PENDENT no estan decidides: confirma-les abans de construir-hi a sobre, i actualitza aquest fitxer quan es decideixin.
 
 ## Com treballar en aquest projecte
 
@@ -25,7 +25,9 @@ Repositori: https://github.com/aimarzalayadomingo/Dimon-Tracker
    - millor KDA
    - altres de semblants que es vagin afegint
 3. **Detall en clicar un jugador:** les seves últimes 5 partides a l'estil d'OP.GG, en verd si ha guanyat i en vermell si ha perdut, amb campió, KDA, objectes, durada, etc.
-4. **Enllaç al perfil d'OP.GG** de cada jugador.
+4. **Enllaços al perfil d'OP.GG i de DeepLOL** de cada jugador.
+5. **SoloQ i Flex:** rànquing, estadístiques i gràfiques de cada cua per separat, i una pestanya lateral per canviar-ne.
+6. **Posicions pujades o baixades** en les últimes 24 h al rànquing.
 
 ## Condicions
 
@@ -84,11 +86,11 @@ data/                        fitxer de SQLite (ignorat per git)
 .env.example                 noms de les variables, sense valors
 ```
 
-Canvis a l'estructura de la base de dades: migració a `migrate()` de `src/persistence/db.ts`, amb `PRAGMA user_version`. Si cal una columna nova a `matches`, es pot esborrar la taula: el recol·lector torna a demanar les partides a Riot.
+Canvis a l'estructura de la base de dades: migració a `migrate()` de `src/persistence/db.ts`, amb `PRAGMA user_version` (ara 3: columna `queue_id`, 420 = Solo/Duo, 440 = Flex, a `rank_snapshots` i `matches`). Si cal una columna nova a `matches`, es pot esborrar la taula: el recol·lector torna a demanar les partides a Riot.
 
 Regla: `src/domain/` no importa res de les altres carpetes. Per afegir una estadística nova al rànquing de tops, s'afegeix una entrada a `STATS` de `src/domain/leaderboards.ts` (i, si cal una dada nova de la partida, una columna a `matches`).
 
-Pàgines que llegeixen la base de dades: les dades es demanen amb `loadPlayerStats()` de `src/app/data.ts` (fa `await connection()`, perquè `node:sqlite` és síncron i, si no, Next.js llegiria la BD només en compilar), i el component que les fa servir va dins de `<Suspense>` (obligatori amb Cache Components). Disseny propi, estil marcador esportiu (no copiar cap web existent): lletres Barlow / Barlow Condensed i Chakra Petch per als números (rangs, LP, partides; classe `font-stat`), tot amb `next/font`. Colors a `globals.css`: `accent` (el color principal), `ink`/`panel`/`line` (fons, targetes, vores), `win`/`loss` i `gold`/`silver`/`bronze` (només per al podi i les posicions 1-3). Tema lila (decidit per l'autor). El logo és un dimoni en SVG (`DemonMark.tsx`, `src/app/icon.svg`). Caixes arrodonides (decidit per l'autor). Píndola amb el color del tier a `src/components/RankBadge.tsx`. Evitar emojis i l'estètica genèrica. Les imatges de campions i objectes surten de Data Dragon (`src/app/ddragon.ts`, versió en cache 1 dia); les carrega el navegador directament, sense clau.
+Cues: `src/domain/queues.ts`. La cua triada va a la galeta `cola` (`getQueue()` de `src/app/queue.ts`, que només es pot cridar dins de `<Suspense>`); el navegador posa `<html data-queue="flex">` i el CSS canvia `accent` a turquesa (`flex`) i mostra el nom de la cua (`QueueName`). Pàgines que llegeixen la base de dades: les dades es demanen amb `loadPlayerStats(queue)` de `src/app/data.ts` (fa `await connection()`, perquè `node:sqlite` és síncron i, si no, Next.js llegiria la BD només en compilar), i el component que les fa servir va dins de `<Suspense>` (obligatori amb Cache Components). Disseny propi, estil marcador esportiu (no copiar cap web existent): lletres Barlow / Barlow Condensed i Chakra Petch per als números (rangs, LP, partides; classe `font-stat`), tot amb `next/font`. Colors a `globals.css`: `accent` (el color principal), `ink`/`panel`/`line` (fons, targetes, vores), `win`/`loss` i `gold`/`silver`/`bronze` (només per al podi i les posicions 1-3). Tema lila (decidit per l'autor). El logo és un dimoni en SVG (`DemonMark.tsx`, `src/app/icon.svg`). Caixes arrodonides (decidit per l'autor). Píndola amb el color del tier a `src/components/RankBadge.tsx`. Evitar emojis i l'estètica genèrica. Les imatges de campions i objectes surten de Data Dragon (`src/app/ddragon.ts`, versió en cache 1 dia); les carrega el navegador directament, sense clau.
 
 Ordres: `npm test`, `npm run typecheck`, `npm run lint`, `npm run rank -- "Nom#TAG"`, `npm run collect` (cada 5 min), `npm run collect:once`, `npm run standings`.
 
@@ -104,7 +106,9 @@ Totes les dades surten de l'API oficial de Riot. **OP.GG no és cap font de dade
 | Detall d'una partida | `/lol/match/v5/matches/{matchId}` | `europe` |
 
 - Tots els jugadors són d'EUW (confirmat): plataforma `euw1`, regió `europe`.
-- La cua Solo/Duo és `RANKED_SOLO_5x5`.
+- DeepLOL només s'enllaça (com OP.GG), amb el format `https://www.deeplol.gg/summoner/euw/Nom-TAG` (comprovat el 31/12/2026).
+- Solo/Duo és `RANKED_SOLO_5x5` (cua 420) i Flex, `RANKED_FLEX_SR` (cua 440). Una sola crida a league-v4 dona totes dues.
+- **L'historial de partides de Riot només guarda les últimes ~1.000 partides de cada jugador, de tots els modes** (comprovat el 28/12/2026: Pedro Sanchet 964, Donnald Pump 992). Qui juga molt no té les partides antigues de la temporada: per això les partides desades poden ser menys que victòries + derrotes.
 - Imatges de campions i objectes: Data Dragon, de Riot.
 - **Clau de desenvolupament:** serveix per començar i caduca cada 24 hores.
 - **Clau personal:** és la que cal per a aquest projecte. **Aprovada el 27/12/2026** (no caduca; va al `.env`). Es demana registrant-lo a https://developer.riotgames.com. Límit: 20 peticions per segon i 100 cada 2 minuts, per regió.
@@ -127,6 +131,8 @@ Riot només dona el rang **actual**. L'evolució de l'LP que no es desi es perd,
 - **Winrate:** victòries / (victòries + derrotes).
 - **KDA:** (kills + assistències) / morts, sumant totes les partides. Amb 0 morts, divideix per 1.
 - Descarta els remakes del KDA (`gameEndedInEarlySurrender`).
+- **Partidas solo** (PROPOSTA, en prova): partides sense cap altre jugador del rànquing al mateix equip. No desem l'equip: dos jugadors de la mateixa partida eren al mateix equip si tenen el mateix resultat. Sense remakes. Necessita les partides de tothom (`computeAllPlayerStats`).
+- **Posicions pujades o baixades** (`src/domain/positions.ts`): es reconstrueix el rànquing de fa 24 h amb les fotos del rang i es compara amb l'actual.
 - **LP guanyats** (`src/domain/lpHistory.ts`): diferència entre la foto del rang d'abans de la data i l'última, amb el rang passat a una escala contínua (Iron IV 0 LP = 0, divisió = 100, tier = 400, Master = 2800 + LP) perquè els ascensos sumin bé. Només per restar, no per ordenar. Només compten les fotos des de `SEASON_START` (el reinici a Iron no són LP perduts). "Avui" comença a les 00:00 d'Espanya (`src/domain/time.ts`). Només hi ha historial des del 27/12/2026: Riot no en dona.
 - Colors dels gràfics: `src/components/chartColors.ts`, un per jugador en l'ordre en què es van afegir (10 colors comprovats per a daltonisme; de l'11è en amunt, gris). Clicant un nom de la llegenda o una línia, es ressalta aquell jugador.
 
@@ -134,7 +140,7 @@ Riot només dona el rang **actual**. L'evolució de l'LP que no es desi es perd,
 
 - [ ] Guanya el rang en la data final o el màxim assolit? Proposta: el de la data final, mostrant també el màxim.
 - [ ] Quin dia s'acaba?
-- [x] Quina cua compta? Només Solo/Duo (cua 420). Les partides comencen a comptar a `SEASON_START` (.env).
+- [x] Quina cua compta? Per guanyar, Solo/Duo (cua 420). Flex (440) es mostra a part. Les partides comencen a comptar a `SEASON_START` (.env).
 - [ ] Mínim de partides per optar a guanyar i per sortir al rànquing de KDA?
 
 Context: el 2027 tothom comença a Iron IV després d'una partida de col·locació. La temporada arrenca el 6 de gener, segons la premsa.

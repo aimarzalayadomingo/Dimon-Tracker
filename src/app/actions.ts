@@ -19,6 +19,11 @@ export interface RefreshState {
 const COOLDOWN_MS = 60_000;
 let lastRun = 0;
 
+// Volta lleugera: només les 5 partides més recents de cada jugador i cua. És per si algú acaba
+// de jugar; tota la resta la baixa el recol·lector. Mentre aquesta funció treballa, el navegador
+// no canvia de pàgina (Next.js espera que acabi), així que ha de ser ràpida.
+const RECENT_MATCHES = 5;
+
 export async function refreshNow(): Promise<RefreshState> {
   const wait = lastRun + COOLDOWN_MS - Date.now();
   if (wait > 0) {
@@ -28,11 +33,16 @@ export async function refreshNow(): Promise<RefreshState> {
 
   let changes = 0;
   try {
-    // La mateixa volta que fa el recol·lector cada 5 minuts.
-    await collectOnce(getSharedDatabase(), loadPlayersConfig(), getSeasonStart(), (message) => {
-      changes += 1;
-      console.log(`[actualització manual] ${message}`);
-    });
+    await collectOnce(
+      getSharedDatabase(),
+      loadPlayersConfig(),
+      getSeasonStart(),
+      (message) => {
+        changes += 1;
+        console.log(`[actualització manual] ${message}`);
+      },
+      { recentMatches: RECENT_MATCHES },
+    );
   } catch (error) {
     console.error("[actualització manual]", error);
     return { ok: false, message: "No se ha podido actualizar. Inténtalo más tarde." };

@@ -3,20 +3,22 @@
 import { Suspense } from "react";
 import { LpDelta } from "@/components/LpDelta.tsx";
 import { MatchCard } from "@/components/MatchCard.tsx";
-import { OpggLink } from "@/components/OpggLink.tsx";
 import { Loading, PageTitle } from "@/components/PageTitle.tsx";
 import { Podium } from "@/components/Podium.tsx";
 import { Position } from "@/components/Position.tsx";
+import { PositionChange } from "@/components/PositionChange.tsx";
+import { ProfileLinks } from "@/components/ProfileLinks.tsx";
 import { RankBadge } from "@/components/RankBadge.tsx";
 import { StatValue, WinrateBar } from "@/components/StatValue.tsx";
 import { rankLeaderboard } from "@/domain/leaderboards.ts";
-import { loadPlayers, type PlayerRow } from "./data.ts";
+import { loadPlayers, POSITION_WINDOW_HOURS, type PlayerRow } from "./data.ts";
 import { getDdragonVersion } from "./ddragon.ts";
+import { getQueue } from "./queue.ts";
 
 export default function RankingPage() {
   return (
     <>
-      <PageTitle title="Ranking" subtitle="Solo/Duo · clic en un jugador para ver sus últimas partidas" />
+      <PageTitle title="Ranking" subtitle="Clic en un jugador para ver sus últimas partidas" />
       {/* Suspense: mentre la llista es prepara, es mostra el "fallback". */}
       <Suspense fallback={<Loading />}>
         <RankingList />
@@ -30,7 +32,8 @@ const COLUMNS =
   "grid grid-cols-[2.5rem_1fr_auto_auto] items-center gap-x-4 md:grid-cols-[2.5rem_1fr_11rem_8rem_4.5rem_4.5rem_3rem_1.5rem]";
 
 async function RankingList() {
-  const [players, version] = await Promise.all([loadPlayers(), getDdragonVersion()]);
+  const queue = await getQueue(); // SoloQ o Flex, segons la galeta
+  const [players, version] = await Promise.all([loadPlayers(queue), getDdragonVersion()]);
   if (players.length === 0) return <p className="text-zinc-500">Todavía no hay jugadores. Ejecuta el recolector.</p>;
 
   // Ordenem per rang i recuperem la fila sencera (partides, LP d'avui) de cada jugador.
@@ -71,7 +74,7 @@ async function RankingList() {
  * name="ranking": tots els <details> amb el mateix nom formen un grup, i només n'hi pot haver un d'obert.
  */
 function PlayerItem({ position, row, version }: { position: number; row: PlayerRow; version: string }) {
-  const { stats, recentMatches, lpToday } = row;
+  const { stats, recentMatches, lpToday, positionChange } = row;
   return (
     <details
       name="ranking"
@@ -79,7 +82,11 @@ function PlayerItem({ position, row, version }: { position: number; row: PlayerR
     >
       <summary className="cursor-pointer list-none transition hover:bg-white/[0.02] [&::-webkit-details-marker]:hidden">
         <div className={`${COLUMNS} px-5 py-3.5`}>
-          <Position value={position} />
+          {/* la posició i, a sota, les que ha pujat o baixat en les últimes 24 h */}
+          <span className="flex flex-col items-center gap-1">
+            <Position value={position} />
+            <PositionChange value={positionChange} hours={POSITION_WINDOW_HOURS} />
+          </span>
           <div className="min-w-0">
             <p className="truncate text-lg font-semibold group-open:text-accent">{stats.player.gameName}</p>
             <p className="text-xs text-zinc-600">#{stats.player.tagLine}</p>
@@ -107,7 +114,7 @@ function PlayerItem({ position, row, version }: { position: number; row: PlayerR
       <div className="border-t border-line px-5 pt-4 pb-5">
         <div className="mb-3 flex items-center justify-between">
           <p className="font-display text-sm font-bold tracking-widest text-zinc-500 uppercase">Últimas partidas</p>
-          <OpggLink riotId={stats.player} />
+          <ProfileLinks riotId={stats.player} />
         </div>
         {recentMatches.length === 0 ? (
           <p className="text-sm text-zinc-500">Todavía no hay partidas desde el inicio de la competición.</p>

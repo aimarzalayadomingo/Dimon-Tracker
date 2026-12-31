@@ -11,6 +11,7 @@ export function makeMatch(overrides: Partial<MatchSummary> = {}): MatchSummary {
   return {
     matchId: "EUW1_1",
     puuid: "p1",
+    queue: "soloq",
     champion: "Ahri",
     kills: 8,
     deaths: 2,

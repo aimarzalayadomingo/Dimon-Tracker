@@ -13,7 +13,11 @@
   --color-ink: #0b0912; /* fons: negre morat */
   --color-panel: #161221; /* targetes */
   --color-line: #2b2340; /* vores */
-  --color-accent: #b061ff; /* el color principal: lila de dimoni */
+  --color-accent: #b061ff; /* el color principal: el de la cua que s'està mirant (canvia a Flex) */
+
+  /* el color de cada cua: SoloQ lila de dimoni, Flex turquesa */
+  --color-soloq: #b061ff;
+  --color-flex: #2ee6d6;
   --color-win: #3ddc97;
   --color-loss: #ff5a5f;
 
@@ -21,6 +25,28 @@
   --color-gold: #f2c14e;
   --color-silver: #c9d1db;
   --color-bronze: #d08a4c;
+
+  /*
+    L'onada que travessa la pantalla en canviar de cua (classe animate-wave).
+    L'element fa el doble d'ample de la pantalla i va de fora per la dreta (50 %) a fora per
+    l'esquerra (-100 %). A mig camí (-25 %) la seva part sòlida tapa tota la pantalla.
+  */
+  --animate-wave: wave 700ms ease-in-out forwards;
+  @keyframes wave {
+    from {
+      transform: translateX(50%) skewX(-12deg);
+    }
+    to {
+      transform: translateX(-100%) skewX(-12deg);
+    }
+  }
+}
+
+/* Quan es mira Flex (<html data-queue="flex">), l'accent passa a turquesa a tota la web. */
+@layer base {
+  [data-queue="flex"] {
+    --color-accent: var(--color-flex);
+  }
 }
 
 @layer base {

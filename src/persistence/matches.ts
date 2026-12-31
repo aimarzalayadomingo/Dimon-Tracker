@@ -1,9 +1,11 @@
+import { QUEUES, queueFromId, type Queue } from "../domain/queues.ts";
 import type { MatchSummary } from "../domain/types.ts";
 import type { Db } from "./db.ts";
 
 interface MatchRow {
   match_id: string;
   puuid: string;
+  queue_id: number;
   champion: string;
   kills: number;
   deaths: number;
@@ -28,6 +30,7 @@ function toMatch(row: MatchRow): MatchSummary {
   return {
     matchId: row.match_id,
     puuid: row.puuid,
+    queue: queueFromId(row.queue_id) ?? "soloq",
     champion: row.champion,
     kills: row.kills,
     deaths: row.deaths,
@@ -60,16 +63,17 @@ export function getKnownMatchIds(db: Db, puuid: string): Set<string> {
 export function saveMatch(db: Db, m: MatchSummary): void {
   db.prepare(
     `INSERT OR IGNORE INTO matches
-       (match_id, puuid, champion, kills, deaths, assists, cs, items, win, remake, duration_seconds, played_at,
+       (match_id, puuid, queue_id, champion, kills, deaths, assists, cs, items, win, remake, duration_seconds, played_at,
         damage_to_champions, damage_to_turrets, gold, vision_score, team_kills, first_blood, penta_kills,
         largest_multi_kill)
      VALUES
-       (:matchId, :puuid, :champion, :kills, :deaths, :assists, :cs, :items, :win, :remake, :durationSeconds, :playedAt,
+       (:matchId, :puuid, :queueId, :champion, :kills, :deaths, :assists, :cs, :items, :win, :remake, :durationSeconds, :playedAt,
         :damageToChampions, :damageToTurrets, :gold, :visionScore, :teamKills, :firstBlood, :pentaKills,
         :largestMultiKill)`,
   ).run({
     matchId: m.matchId,
     puuid: m.puuid,
+    queueId: QUEUES[m.queue].queueId,
     champion: m.champion,
     kills: m.kills,
     deaths: m.deaths,
@@ -91,13 +95,13 @@ export function saveMatch(db: Db, m: MatchSummary): void {
   });
 }
 
-/** Partides d'un jugador des de `since`, de la més nova a la més antiga. */
-export function getMatches(db: Db, puuid: string, since: Date, limit?: number): MatchSummary[] {
+/** Partides d'un jugador en una cua des de `since`, de la més nova a la més antiga. */
+export function getMatches(db: Db, puuid: string, queue: Queue, since: Date, limit?: number): MatchSummary[] {
   const rows = db
     .prepare(
-      `SELECT * FROM matches WHERE puuid = :puuid AND played_at >= :since
+      `SELECT * FROM matches WHERE puuid = :puuid AND queue_id = :queueId AND played_at >= :since
        ORDER BY played_at DESC LIMIT :limit`,
     )
-    .all({ puuid, since: since.toISOString(), limit: limit ?? -1 }) as unknown as MatchRow[];
+    .all({ puuid, queueId: QUEUES[queue].queueId, since: since.toISOString(), limit: limit ?? -1 }) as unknown as MatchRow[];
   return rows.map(toMatch);
 }

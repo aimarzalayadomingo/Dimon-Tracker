@@ -1,11 +1,12 @@
 // Escriu al terminal tot el que mostrarà la web, llegint NOMÉS la base de dades
 // (igual que farà la web). Serveix per comprovar les dades abans de fer la part visual.
-// Ús:  npm run standings
+// Ús:  npm run standings          (Solo/Duo)
+//      npm run standings -- flex  (Flex)
 
 import { getSeasonStart } from "../src/config.ts";
 import { formatDuration, formatKdaLine } from "../src/domain/format.ts";
 import {
-  computePlayerStats,
+  computeAllPlayerStats,
   formatStatValue as fmt,
   rankLeaderboard,
   STAT_KEYS,
@@ -13,13 +14,16 @@ import {
   statLeader,
   statLeaderboard,
 } from "../src/domain/leaderboards.ts";
+import { DEFAULT_QUEUE, isQueue, QUEUES } from "../src/domain/queues.ts";
 import { formatRank } from "../src/domain/rank.ts";
 import { opggUrl } from "../src/domain/riotId.ts";
 import { openDatabase } from "../src/persistence/db.ts";
 import { loadAllPlayerData } from "../src/persistence/playerData.ts";
 
 const db = openDatabase();
-const data = loadAllPlayerData(db, getSeasonStart());
+const queue = isQueue(process.argv[2]) ? process.argv[2] : DEFAULT_QUEUE;
+console.log(`Cua: ${QUEUES[queue].longLabel}`);
+const data = loadAllPlayerData(db, queue, getSeasonStart());
 db.close();
 
 if (data.length === 0) {
@@ -27,7 +31,7 @@ if (data.length === 0) {
   process.exit(0);
 }
 
-const stats = data.map(computePlayerStats);
+const stats = computeAllPlayerStats(data);
 
 console.log("\n=== RÀNQUING ===");
 console.table(
